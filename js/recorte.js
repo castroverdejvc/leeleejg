@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · recortar una imagen (mover y acercar) y elegir imágenes */
 'use strict';
 /* abrirRecorte(File|URL, {aspecto, redonda, titulo, ancho}) → Promise<Blob|null> */

@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · temas: cada niño elige 2 temas y la historia de cada día de su calendario sale de ellos */
 'use strict';
 const TEMAS = [

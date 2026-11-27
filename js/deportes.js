@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · minijuegos de deportes (24/10/2026). Pedido por la familia: penaltis (de portero, de delantero o los dos),
    baloncesto 1 contra 1, béisbol (batear o lanzar), natación, golf… «muy fáciles de jugar; según pase fases se hacen
    más difíciles; se abren según las actividades que haga». Cada juego guarda su récord.

@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · premios: actividades hechas, álbum de criaturas, juegos que se abren y tareas atrasadas.
    Todo se calcula a partir de lo hecho (lecturas, dictados y repasos), así no se descuadra al juntar la tablet y el ordenador. */
 'use strict';
@@ -5,7 +6,7 @@
    Desde el 24/10/2026 (estrellas.js): estCriatura, estJuego, sobreDia, sorpresa…, y la tele con tDia, tExtra, tTrabajo, peliExtras y los topes. */
 const PREMIOS_DEF = {criatura:2, juego:5, minutos:15, trasLeer:true, tele:10, teleExtra:15, teleRelee:5, teleFicha:5, teleTrabajo:1, sobre:15, restaFallo:0.5, peliExtra:9,
   estCriatura:8, estJuego:30, sobreDia:4, sorpresa:true, sorpresaExtras:2, movilCada:3, movilMax:30, eduMax:4,
-  tDia:15, tExtra:10, tRelee:5, tFicha:5, tTrabajo:2, peliExtras:7, teleMaxDia:120, teleMaxSemana:240,
+  tDia:15, tLibro:20, eLibro:4, tExtra:10, tRelee:5, tFicha:5, tTrabajo:2, peliExtras:7, teleMaxDia:120, teleMaxSemana:240,
   revista1:45, revista2:75, cajaPeq:500, cajaGrande:1000, tMini:1, ePapel:1,   // ePapel (18/11): ⭐ por cada ficha en papel del cole hecha en casa
   /* 31/10/2026 (la familia): como mucho 4 sobres de cartas por semana; el cofre se ve cuando falta el 20 %;
      las estrellas de cada tarea se pueden cambiar; premios nuevos de la familia (nuevos: [{id, emo, nombre, cada, maxSemana, ver, activo}]) */

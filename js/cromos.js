@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · cromos repetidos y cambios entre los niños de la familia.
    Cada vez que un niño vuelve a leer una historia que ya tenía, consigue un cromo repetido («repe»).
    Los repes se cambian con otro niño de la familia: cada uno da un repe que al otro le falta. */

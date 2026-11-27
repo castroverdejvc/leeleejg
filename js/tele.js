@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · minutos de tele del fin de semana y película.
    Reglas (decididas por la familia, 18/10/2026):
    - lectura propuesta (la del día del calendario, la primera vez): 10 min
@@ -14,8 +15,8 @@
    (4 horas a la semana); peli del sábado con 7 extras. Lo de antes del 24/10 se cuenta con las reglas de antes. */
 const corteTele = () => (typeof CORTE_PREMIOS!=='undefined' ? CORTE_PREMIOS : new Date(2026,9,24));
 const teleCfg = (f) => { const c=premiosCfg(f); const antes = f && +new Date(f) < +corteTele(); const resta = c.restaFallo==null ? 0.5 : +c.restaFallo||0;   // 31/10: con las reglas de ese día
-  return antes ? {propuesta:+c.tele||0, extra:+c.teleExtra||0, relee:+c.teleRelee||0, ficha:+c.teleFicha||0, trabajo:c.teleTrabajo==null?1:+c.teleTrabajo||0, resta}
-               : {propuesta:+c.tDia||0, extra:+c.tExtra||0, relee:+c.tRelee||0, ficha:+c.tFicha||0, trabajo:+c.tTrabajo||0, mini:c.tMini==null?1:+c.tMini||0, resta}; };   // valores por defecto en PREMIOS_DEF
+  return antes ? {libro:(+c.teleExtra||0)+5, propuesta:+c.tele||0, extra:+c.teleExtra||0, relee:+c.teleRelee||0, ficha:+c.teleFicha||0, trabajo:c.teleTrabajo==null?1:+c.teleTrabajo||0, resta}
+               : {libro:Math.max(+c.tLibro||0, (+c.tExtra||0)+5), propuesta:+c.tDia||0, extra:+c.tExtra||0, relee:+c.tRelee||0, ficha:+c.tFicha||0, trabajo:+c.tTrabajo||0, mini:c.tMini==null?1:+c.tMini||0, resta}; };   // valores por defecto en PREMIOS_DEF
 const teleMaxDia = (f) => +premiosCfg(f).teleMaxDia||0, teleMaxSemana = (f) => +premiosCfg(f).teleMaxSemana||0;
 const teleActiva = () => { const t=teleCfg(); return t.propuesta>0 || t.extra>0 || t.relee>0 || t.ficha>0 || t.trabajo>0; };
 let fechaPruebaTele=null;   // solo para las pruebas
@@ -55,11 +56,11 @@ function teleDetalle(p=perfil(), desde=semanaTele(), hasta=diasDespues(desde,7))
     const primera=!vistas.has(s.historiaId); vistas.add(s.historiaId);
     if(new Date(s.fecha)<desde || (hasta && new Date(s.fecha)>=hasta)) return;
     const tipo = esComp(s.historiaId) ? (primera?'extra':'relee') : (primera && esPropuesta(p, s.historiaId) ? 'propuesta' : 'relee');
-    const T=teleCfg(s.fecha); det[tipo].n++; det[tipo].min += tipo==='extra' ? minExtra(s, T) : minLectura(T[tipo], s, T);
+    const T=teleCfg(s.fecha); det[tipo].n++; det[tipo].min += tipo==='extra' ? (primera && typeof esLibro==='function' && esLibro(s.historiaId) ? minLectura(T.libro, s, T) : minExtra(s, T)) : minLectura(T[tipo], s, T);
   });
   LOGS_FICHA.forEach(k=>(c[k]||[]).forEach(x=>{ if(new Date(x.f)<desde || (hasta && new Date(x.f)>=hasta)) return; const n=+x.n||0, b=+x.bien||0; det.ficha.n++; det.ficha.min+= n ? (T=>conResta(T.ficha, Math.max(0,n-b), T.resta))(teleCfg(x.f)) : 0; }));
   // trabajos del cole (unir puntos, leer y marcar…): un minuto cada uno terminado
-  (c.trabajosLog||[]).forEach(x=>{ if(new Date(x.f)<desde || (hasta && new Date(x.f)>=hasta)) return; det.trabajo.n++; det.trabajo.min+=(T=>conResta(T.trabajo, +x.e||0, T.resta))(teleCfg(x.f)); });
+  (c.trabajosLog||[]).forEach(x=>{ if(new Date(x.f)<desde || (hasta && new Date(x.f)>=hasta)) return; det.trabajo.n++; det.trabajo.min+=(T=>conResta(String(x.t||'').startsWith('ing_') ? T.ficha : T.trabajo, +x.e||0, T.resta))(teleCfg(x.f)); });
   // 28/10: sorpresas de hoy y practicar: 1 minuto cada una (tMini)
   LOGS_MINI.forEach(k=>(c[k]||[]).forEach(x=>{ if(!x.f || new Date(x.f)<desde || (hasta && new Date(x.f)>=hasta)) return; det.mini.n++; det.mini.min+=(teleCfg(x.f).mini||0); }));
   // 30/10: juegos de pensar: hasta 1 minuto por partida, según la medalla (x.pr = de 0 a 1; juegos3.js)
@@ -107,7 +108,7 @@ function apuntarTele(p, min, tipo, cuando=new Date()){ const c=cfgDe(p); c.teleL
 /* minutos que da una lectura concreta (para el final de la lectura) */
 function minutosDeSesion(p, s){
   const T=teleCfg(s.fecha); const antes=sesDe(p.id).some(x=>x.id!==s.id && !x.incompleta && x.historiaId===s.historiaId && x.fecha<s.fecha);
-  if(esComp(s.historiaId)) return antes?minLectura(T.relee, s, T):minExtra(s, T);
+  if(esComp(s.historiaId)) return antes?minLectura(T.relee, s, T):(typeof esLibro==='function' && esLibro(s.historiaId) ? minLectura(T.libro, s, T) : minExtra(s, T));
   return minLectura(!antes && esPropuesta(p, s.historiaId) ? T.propuesta : T.relee, s, T);
 }
 

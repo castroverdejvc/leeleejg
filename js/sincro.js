@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · copias entre la tablet y el ordenador (por Google Drive)
    Cada aparato guarda una «copia» (un archivo LeeLEEJG-….leelee.json/.txt) y el otro la junta con lo suyo:
    - lecturas: se suman; si la misma lectura está en los dos, gana la más completa o la revisada;
@@ -11,7 +12,7 @@ const SINCRO_DIAS_AUDIO = 30;
 const NUBE = 'Google Drive';   // donde la familia deja las copias (carpeta «LeeLEEJG» de Mi unidad)
 const CAMPOS_LOCALES = new Set(['voz','vozPrograma','perfil','volumen','mod','modK','oidoModo','oidoTab','nube', ...PKEYS]);   // propios de cada aparato (o con marca aparte)
 const APARTE = new Set(['borrados','fichasMod']);   // se juntan con sus propias reglas
-const LISTAS_PERFIL = ['repasoLog','dictadoLog','temasLog','gustosLog','adivLog','letrasLog','teleLog','cambios','juegoLog','peliLog','sobresLog','trabajosLog','deseosLog','movilLog','eduLog','deporteLog','cartas','revistasLog','cajasLog','objManualLog','caliLog','palDiaLog','nivelLog','deletreoLog','practicaLog','sorpresaLog','nuevosLog','evoLog','papelLog'];
+const LISTAS_PERFIL = ['cajasLibroLog','repasoLog','dictadoLog','temasLog','gustosLog','adivLog','letrasLog','teleLog','cambios','juegoLog','peliLog','sobresLog','trabajosLog','deseosLog','movilLog','eduLog','deporteLog','cartas','revistasLog','cajasLog','objManualLog','caliLog','palDiaLog','nivelLog','deletreoLog','practicaLog','sorpresaLog','nuevosLog','evoLog','papelLog'];
 const clon = x => x==null ? x : JSON.parse(JSON.stringify(x));
 
 /* --- marcas de cambio: cada dato guarda cuándo cambió (modK), así al juntar gana el cambio más reciente de cada cosa --- */
@@ -96,6 +97,8 @@ async function crearCopia({audios=true, diasAudio=SINCRO_DIAS_AUDIO}={}){
   const fichas = await api('/api/fichas');   // si falla, no se hace la copia (una lista vacía borraría las fichas del otro aparato)
   const nuevas = [];
   for(const n of await api('/api/historias-nuevas').catch(()=>[])){ try{ nuevas.push({nombre:n.archivo, f:n.f||0, historias: await api('/api/historias-nuevas/'+encodeURIComponent(n.archivo))}); }catch(e){} }
+  const libros = [];
+  for(const l of await api('/api/libros').catch(()=>[])){ try{ libros.push(await api('/api/libros/'+l.id)); }catch(e){} }
   const imagenes = {};
   for(const [k, mt] of Object.entries(await api('/api/misimagenes').catch(()=>({})))){
     try{ const r=await fetch('/mis-imagenes/'+k+'.jpg?v='+mt); if(r.ok) imagenes[k]={mtime:mt, b64: await aBase64(await r.blob())}; }catch(e){}
@@ -106,7 +109,7 @@ async function crearCopia({audios=true, diasAudio=SINCRO_DIAS_AUDIO}={}){
     try{ const r=await fetch('/api/audio/'+s.id); if(r.ok){ const b=await r.blob(); grab[s.id]={tipo:b.type||'audio/webm', b64: await aBase64(b)}; } }catch(e){}
   }
   return {tipo:'LeeLEEJG-copia', formato:1, version:EST.version||'', aparato:EST.aparato||null, fecha:new Date().toISOString(),
-    ajustes:d.ajustes||null, sesiones:(d.sesiones||[]).map(s=>{ const c={...s}; delete c.audio; return c; }), fichas, nuevas, imagenes, audios:grab};
+    ajustes:d.ajustes||null, sesiones:(d.sesiones||[]).map(s=>{ const c={...s}; delete c.audio; return c; }), fichas, nuevas, libros, imagenes, audios:grab};
 }
 
 /* Junta una copia con lo de este aparato. Devuelve cuántas cosas ha añadido o puesto al día. */
@@ -167,14 +170,16 @@ async function unirCopiaDentro(c){
   const nuevaBorrada = (nombre, f) => B.has('historias:'+nombre) && (f||0) <= B.get('historias:'+nombre);   // si se volvió a añadir después, no se borra
   for(const {archivo:n, f} of listaNuevas){ if(nuevaBorrada(n, f)){ await api('/api/historias-nuevas/'+encodeURIComponent(n), {method:'DELETE'}).catch(()=>{}); res.borrados++; } }
   for(const n of (c.nuevas||[])){ if(n && n.nombre && !hay.has(n.nombre) && !nuevaBorrada(n.nombre, n.f) && Array.isArray(n.historias)){ try{ await postJSON('/api/historias-nuevas', {nombre:n.nombre, historias:n.historias}); res.historias++; }catch(e){} } }
-  res.total = res.sesiones + res.grabaciones + res.imagenes + res.fichas + res.historias + res.perfiles + res.borrados;
+  // libros (los trae el ordenador; gana el cambiado más tarde)
+  for(const l of (c.libros||[])){ if(l && l.id){ try{ const r=await postJSON('/api/libros/recibir', l); if(r && r.resultado) res.libros=(res.libros||0)+1; }catch(e){} } }
+  res.total = (res.libros||0) + res.sesiones + res.grabaciones + res.imagenes + res.fichas + res.historias + res.perfiles + res.borrados;
   return res;
 }
 function unirListasPorId(a, b){ const m=new Map(); (a||[]).forEach(x=>m.set(x.id, x)); (b||[]).forEach(x=>{ if(!m.has(x.id)) m.set(x.id, x); }); return [...m.values()]; }
 function resumenUnion(r){
   const t=[]; if(r.sesiones) t.push(r.sesiones+(r.sesiones===1?' lectura':' lecturas')); if(r.grabaciones) t.push(r.grabaciones+(r.grabaciones===1?' grabación':' grabaciones'));
   if(r.imagenes) t.push(r.imagenes+(r.imagenes===1?' imagen':' imágenes')); if(r.historias) t.push(r.historias+(r.historias===1?' paquete de historias':' paquetes de historias'));
-  if(r.fichas) t.push('las fichas'); if(r.perfiles) t.push('perfiles y ajustes'); if(r.borrados) t.push(r.borrados+' cosas borradas en el otro aparato');
+  if(r.libros) t.push(r.libros+(r.libros===1?' libro':' libros')); if(r.fichas) t.push('las fichas'); if(r.perfiles) t.push('perfiles y ajustes'); if(r.borrados) t.push(r.borrados+' cosas borradas en el otro aparato');
   return t.length ? t.join(', ') : 'nada nuevo';
 }
 const nombreCopia = () => { const a=(EST.aparato&&EST.aparato.nombre)||'tablet'; const f=new Date(); const dd=n=>String(n).padStart(2,'0');

@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · «Aprende la ficha»: ejercicios para aprender CUALQUIER ficha de palabras (1/11/2026).
    La familia mandó la hoja «School and family» y hojas de ideas para aprenderla («Look and choose», «Match the words»,
    «Look and write», «Word detective», «My daily routine», «Missing letters») y pidió: «haz eso con las fichas antiguas

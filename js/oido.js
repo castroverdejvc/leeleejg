@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · micrófono, grabación y seguimiento de la lectura */
 'use strict';
 let palabras=[], lect=null;

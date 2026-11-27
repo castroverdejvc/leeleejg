@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · alinear lo que oye el reconocimiento con el texto de la historia (31/10/2026)
    El oído del iPad (y el del ordenador) escribe lo que oye a trozos y con «ruido»: palabras partidas en sílabas
    («ma ma di los dos fuss» = «mamá diplodocus»), palabras parecidas («siervo» = «ciervo»), cosas que dicen otras

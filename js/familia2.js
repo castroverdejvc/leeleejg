@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · para la familia (24/10/2026):
    - Avisos arriba en Evolución: lleva días sin leer, las preguntas le salen peor, premios por dar, muchas atrasadas,
      o ha pedido historias nuevas en su buzón. Se pueden quitar (hasta el día siguiente).

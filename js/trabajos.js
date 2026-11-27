@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · trabajos del cole: como las fichas que mandan en clase (unir puntos, leer y marcar números,
    relacionar dibujo y palabra, caminos con más o menos manzanas, hoy-ayer-mañana).
    Cada trabajo terminado da 1 minuto de tele (se cambia en Configuración › Premios) y se apunta en cfg.trabajosLog. */
@@ -22,7 +23,7 @@ const minTrabajo = () => (typeof teleCfg==='function' ? teleCfg().trabajo : 1);
 /* tarjeta en Fichas (niño) */
 function tarjetaTrabajosHTML(){
   return `<div class="card bloque trabajos-tarjeta"><div><b style="font-size:1.4rem">🖍️ Trabajos del cole</b><p class="nota">Como las fichas de clase.${minTrabajo()>0?` Cada trabajo terminado: +${minTxt(minTrabajo())} de tele.`:''}</p></div>
-    <div class="trabajos-grid">${TRABAJOS.map(t=>`<button type="button" class="trabajo-c" data-trab="${t.id}"><span class="emo-j">${t.emo}</span><b>${esc(t.nombre)}</b><span class="nota">${esc(t.desc)}</span></button>`).join('')}</div></div>`;
+    <div class="trabajos-grid">${TRABAJOS.map(t=>`<button type="button" class="trabajo-c" data-trab="${t.id}"><span class="emo-j">${t.emo}</span><b>${esc(t.nombre)}</b><span class="nota">${esc(t.desc)}</span></button>`).join('')}</div></div>${typeof tarjetaFichasIngHTML==='function'?tarjetaFichasIngHTML():''}`;
 }
 function activarTarjetaTrabajos(raiz){ $$('[data-trab]', raiz).forEach(b=>b.onclick=()=>ir('trabajo', b.dataset.trab)); }
 
@@ -31,7 +32,7 @@ function ordenHTML(txt){ return `<div class="orden-t"><p class="${claseTexto()}"
 const textoOrden = () => { const p=$('#s-trabajo .orden-t p'); if(!p) return ''; const c=p.cloneNode(true); c.querySelectorAll('.nota').forEach(x=>x.remove()); return c.textContent.trim(); };
 
 /* todos los trabajos: los de siempre, los de la ficha de vocales (fichacole.js) y los de aprender cada ficha (aprendeficha.js) */
-const todosTrabajos = () => TRABAJOS.concat(typeof TRABAJOS_COLE!=='undefined' ? TRABAJOS_COLE : [], typeof trabajosApr==='function' ? trabajosApr() : []);
+const todosTrabajos = () => TRABAJOS.concat(typeof TRABAJOS_COLE!=='undefined' ? TRABAJOS_COLE : [], typeof trabajosApr==='function' ? trabajosApr() : [], typeof trabajosIng==='function' ? trabajosIng() : []);
 definir('trabajo', {nav:'repaso', pintar(tipo){
   if(tipo) trab={tipo, a:0, e:0, fin:false};
   const TODOS = todosTrabajos();
@@ -39,6 +40,7 @@ definir('trabajo', {nav:'repaso', pintar(tipo){
   const T=TODOS.find(t=>t.id===trab.tipo);
   $('#s-trabajo').innerHTML=`<div class="juego-cab"><button class="volver" type="button" data-ir="repaso">${ic('atras')} Fichas</button><h1 class="tit">${T.emo} ${esc(T.nombre)}</h1><span class="pill" id="trabMarca"></span></div><div class="card trabajo-zona" id="trabZona"></div>`;
   if(trab.tipo.startsWith('apr_')) correrApr(trab.tipo, $('#trabZona'));
+  else if(trab.tipo.startsWith('ing_')) correrIng(trab.tipo, $('#trabZona'));   // 8.8: fichas de inglés (fichasingles.js)
   else ({puntos:tPuntos, numeros:tNumeros, relaciona:tRelaciona, camino:tCamino, dias:tDias, ...(typeof tColeEmpieza==='function'?{cole_empieza:tColeEmpieza, cole_subraya:z=>tColeBusca(z,'subraya'), cole_colorea:z=>tColeBusca(z,'colorea'), cole_completa:tColeCompleta}:{}), ...(typeof FUNC_PTDF!=='undefined'?FUNC_PTDF:{})})[trab.tipo]($('#trabZona'));
   const o=$('#oirOrden'); if(o) o.onclick=()=>decir(textoOrden());
   marcaTrab(); setTimeout(()=>{ if(actual==='trabajo' && textoOrden()) decir(textoOrden()); }, 300);

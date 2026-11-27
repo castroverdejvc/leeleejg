@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · «As letras» (en galego): recoñecer as vogais e as letras l, m, p, t, d, n, f
    dentro dunha palabra ou dunha sílaba. Vai en Fichas; cada rolda conta como un exercicio. */
 'use strict';

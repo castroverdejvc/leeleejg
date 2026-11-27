@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · oído del iPad sin internet (31/10/2026)
    El reconocimiento de Safari no sabe qué historia lee el niño y apenas acierta una de cada tres palabras largas.
    Aquí se usa Vosk dentro del propio aparato (vosk-browser, WebAssembly, licencia Apache 2.0) con el modelo pequeño

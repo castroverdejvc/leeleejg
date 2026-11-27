@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · fiestas y estaciones (Samaín, Magosto, Navidad, Reyes, su cumpleaños, Entroido, Pascua, Día del Libro, Letras Galegas, San Xoán…)
    Cada fiesta tiene su semana cada año: salen sus historias en Inicio, los juegos se visten de fiesta y leyendo 3 se gana su criatura especial.
    Fechas: «fecha» (la semana de lunes a domingo en la que cae), «semanaTras» ([MM-DD, n]: la n-ésima semana después), «desde/hasta», «pascua» (días desde el domingo de Pascua, cambia cada año)

@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · dictado: el programa dice una palabra y el niño dice cómo se escribe (letra a letra) o toca las letras */
 'use strict';
 const ABC = {es:'abcdefghijklmnñopqrstuvwxyz', gl:'abcdefghijklmnñopqrstuvwxyz', en:'abcdefghijklmnopqrstuvwxyz'};

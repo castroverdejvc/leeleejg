@@ -1,9 +1,10 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · servidor dentro del aparato (tablet o móvil, sin ordenador)
    Responde a las mismas rutas que programa/app.py, pero guarda todo en el propio aparato (IndexedDB).
    También guarda el programa y las fotos para que funcione sin internet.
    En el ordenador con «Iniciar LeeLEEJG» este fichero no se usa. */
 'use strict';
-const VERSION = '8.7';   // la misma que app.py (preparar_tablet.py lo comprueba)
+const VERSION = '8.9';   // la misma que app.py (preparar_tablet.py lo comprueba)
 const CACHE_PROG = 'leeleejg-programa';      // el programa (se renueva cuando cambia precache.json)
 const CACHE_FUENTES = 'leeleejg-fuentes';    // letras de Google Fonts, guardadas la primera vez
 const ID_OK = /^[A-Za-z0-9_-]{1,64}$/;
@@ -19,10 +20,11 @@ let dbProm = null;
 function db(){
   if(dbProm) return dbProm;
   dbProm = new Promise((res, rej)=>{
-    const r = indexedDB.open('leeleejg', 1);
-    r.onupgradeneeded = () => { const d=r.result;
-      d.createObjectStore('kv'); d.createObjectStore('sesiones', {keyPath:'id'}); d.createObjectStore('audios');
-      d.createObjectStore('papelera'); d.createObjectStore('imagenes'); d.createObjectStore('nuevas'); };
+    const r = indexedDB.open('leeleejg', 2);
+    r.onupgradeneeded = () => { const d=r.result; const hay=n=>d.objectStoreNames.contains(n);
+      if(!hay('kv')) d.createObjectStore('kv'); if(!hay('sesiones')) d.createObjectStore('sesiones', {keyPath:'id'}); if(!hay('audios')) d.createObjectStore('audios');
+      if(!hay('papelera')) d.createObjectStore('papelera'); if(!hay('imagenes')) d.createObjectStore('imagenes'); if(!hay('nuevas')) d.createObjectStore('nuevas');
+      if(!hay('libros')) d.createObjectStore('libros'); };   // (8.9) libros que llegan del ordenador por la copia
     r.onsuccess = () => res(r.result); r.onerror = () => { dbProm=null; rej(r.error); };
   });
   return dbProm;
@@ -89,8 +91,32 @@ async function contenidoBase(){
   if(!r){ r = await fetch(new URL('contenido.json', self.registration.scope).href, {cache:'no-store'}); if(r.ok) await c.put(new URL('contenido.json', self.registration.scope).href, r.clone()); }
   return r.json();
 }
+/* libros del ordenador (igual que libros.anadir_a_contenido de libros.py): sus lecturas entran como lecturas extra */
+function anadirLibros(cont, libros){
+  const comp = cont.complementarias = cont.complementarias || []; const ya = new Set(comp.map(h=>h.id)); const out = [];
+  for(const l of libros){
+    if(!l || !Array.isArray(l.lecturas)) continue;
+    for(const x of l.lecturas){
+      if(!x || !x.id || ya.has(x.id) || !(x.lineas||[]).length) continue;
+      const h = {id:x.id, complementaria:true, libro:l.id, mundo:'cuentos', nivel:parseInt(x.nivel||2,10)||2, semaforo:x.semaforo||'amarillo', titulo:x.titulo||l.titulo,
+        resumen:String(x.resumen||''), portada:x.portada||('lib_'+l.id), lineas:x.lineas.map(String), imagenes:(x.imagenes||[]).map(String).slice(0,4),
+        preguntas:(x.preguntas||[]).slice(0,4).filter(p=>p && p.q && Array.isArray(p.ops) && p.ops.length>=2 && Number.isInteger(parseInt(p.ok,10)) && p.ok>=0 && p.ok<p.ops.length).map(p=>({q:String(p.q), ops:p.ops.map(t=>[String(t),null]), ok:parseInt(p.ok,10), sinPista:false})),
+        capitulo:x.capitulo||1, parte:x.parte||1, de:x.de||1};
+      comp.push(h); ya.add(h.id); out.push(h);
+    }
+  }
+  cont.libros = libros.filter(l=>l && Array.isArray(l.lecturas)).map(l=>({id:l.id, titulo:l.titulo, autor:l.autor||'', idioma:l.idioma||'es', aprobado:!!l.aprobado, portada:'lib_'+l.id,
+    resumen:String(l.resumen||''), capitulos:l.capitulos||[], stats:l.stats||{}}));
+  return out;
+}
+function resumenLibro(l){
+  const n={verde:0,amarillo:0,rojo:0}; (l.lecturas||[]).forEach(x=>{ const k=x.semaforo||'amarillo'; n[k]=(n[k]||0)+1; }); const st=l.stats||{};
+  return {id:l.id, titulo:l.titulo, autor:l.autor||'', idioma:l.idioma||'es', aprobado:!!l.aprobado, capitulos:(l.capitulos||[]).length, lecturas:(l.lecturas||[]).length,
+    palabras:st.palabras||0, pal_por_frase:st.pal_por_frase||0, largas_pct:st.largas_pct||0, semaforo:n, omitidas:[], primeras:[], importadoEl:l.importadoEl||'', sin_portada:!!l.sin_portada};
+}
 async function contenidoConNuevas(){
   const cont = await contenidoBase();
+  const libros = await todos('libros'); if(libros.length) anadirLibros(cont, libros.sort((a,b)=>a.id<b.id?-1:1));
   const paquetes = (await todos('nuevas')).sort((a,b)=>a.nombre<b.nombre?-1:1);
   if(!paquetes.length) return cont;
   const mundos = new Set((cont.mundos||[]).map(m=>m.id)); const ids = new Set((cont.historias||[]).map(h=>h.id)); const fotos = cont.fotos||{};
@@ -121,6 +147,9 @@ async function servir(req, ruta){
       return json({ajustes: ajustes || null, sesiones: ses.sort((a,b)=>a.id<b.id?-1:1).map(s=>({...s, audio: hay.has(s.id)}))});
     }
     if(ruta==='/api/copias') return json([]);
+    if(ruta==='/api/libros') return json((await todos('libros')).sort((a,b)=>a.id<b.id?-1:1).map(resumenLibro));
+    let ml = ruta.match(/^\/api\/libros\/([a-z0-9]{3,40})$/);
+    if(ml){ const l = await leer('libros', ml[1]); return l ? json(l) : json({error:'no existe'}, 404); }
     if(ruta==='/api/datos/info'){
       const auds = await todos('audios'); let uso=null; try{ uso=(await navigator.storage.estimate()).usage; }catch(e){}
       return json({carpeta:'Guardado en este aparato', bytes: uso, grabaciones: auds.length, bytesGrabaciones: auds.reduce((s,a)=>s+(a.blob?a.blob.size:0),0),
@@ -159,6 +188,14 @@ async function servir(req, ruta){
       const mt = parseInt(new URL(req.url).searchParams.get('mtime')||'', 10);   // al juntar copias se conserva la fecha original
       await poner('imagenes', {blob: new Blob([blob], {type:'image/jpeg'}), mtime: mt>0 ? mt : Math.floor(Date.now()/1000)}, m[1]); await registrar('Imagen propia guardada para: '+m[1]); return json({ok:true}); }
     if(ruta.startsWith('/api/oido/')) return json({error:'sin reconocimiento local en este aparato'}, 404);
+    if(ruta==='/api/libros/recibir'){   // un libro que llega del ordenador (por la copia)
+      const d = await req.json().catch(()=>null);
+      if(!d || !/^[a-z0-9]{3,40}$/.test(String(d.id||'')) || !Array.isArray(d.lecturas) || !Array.isArray(d.capitulos)) return json({ok:true, resultado:null});
+      const ya = await leer('libros', d.id);
+      if(ya && (d.mod||0) <= (ya.mod||0)) return json({ok:true, resultado:null});
+      await poner('libros', d, d.id); await registrar('Libro recibido del ordenador: '+(d.titulo||d.id));
+      return json({ok:true, resultado: ya ? 'actualizado' : 'nuevo'});
+    }
     if(ruta==='/api/historias-nuevas'){
       const d = (await req.json().catch(()=>null)) || {}; const lista = d.historias;
       if(!Array.isArray(lista) || !lista.length) return json({error:'El archivo no trae historias.'}, 400);

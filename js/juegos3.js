@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · juegos de pensar con medalla (30/10/2026).
    Decidido por la familia:
    - Los juegos se abren cuando termina lo de hoy (lectura del día, repaso de fichas y ficha nueva del cole).

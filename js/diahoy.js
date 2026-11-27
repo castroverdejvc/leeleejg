@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · «Lectura del día» (25/10/2026): cada día, una lectura extra voluntaria sobre el santo del día y el día
    internacional o especial que se celebra (codigo/dias/MM.json → contenido.json, complementarias con «efemeride»: "MM-DD").
    No sustituye a la historia del día: cuenta como lectura extra (⭐⭐, minutos de tele, sobre del día, peli del sábado).

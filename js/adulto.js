@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · zona de familia y profesorado */
 'use strict';
 let lectorAdulto=null;   // lector que se está mirando en la zona de adultos
@@ -297,7 +298,7 @@ definir('vozsonido', {zona:'adulto', pintar(guardado){
   <div class="card ajuste"><div class="interruptor"><div><h3 style="margin-bottom:4px"><span style="width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;display:inline-grid;place-items:center;font-size:.9rem">?</span> Audio de preguntas</h3><p class="nota">Lee las preguntas en voz alta automáticamente.</p></div><button type="button" class="switch" id="vsPreg" role="switch" aria-checked="${aj.audioPreguntas!==false}"></button></div></div>
   ${EST.oido==='vosk'?oidoModoHTML():oidoTabHTML()}
   ${typeof enLocal==='function' && enLocal()?'':'<div id="whisperCaja"></div>'}
-  <div class="card ajuste"><h3>${ic('engranaje')} Estado del programa</h3><div class="estado-prog"><div>Versión <b>${esc(EST.version||'4')}</b></div>
+  <div class="card ajuste"><h3>${ic('engranaje')} Estado del programa</h3><div class="estado-prog"><div>Versión <b>${esc(EST.version||'4')}</b> <span class="autoria-jlvc-v" style="opacity:.6;font-size:.85em">· © 2026 José Luis Valiño Castedo</span></div>
     <div>Voz: ${EST.voz==='piper'?`<span class="ok">voz española del programa (${esc(EST.vozNombre)})</span>`:'<span class="no">voz del navegador</span>'}</div>
     <div>Oído: ${EST.oido!=='vosk' && typeof OIDOTAB!=='undefined' && aj.oidoTab!=='no' && OIDOTAB.estado==='listo'?(aj.oidoTab==='solo'?'<span class="ok">el de este aparato, sin internet (la voz del niño no sale del aparato)</span>':'<span class="ok">el de este aparato y, si hay internet, también el del navegador</span>'):EST.oido==='vosk' && aj.oidoModo==='internet'?'<span class="ok">el de Google (con internet); si no hay internet, el del programa</span>':EST.oido==='vosk'?'<span class="ok">reconocimiento sin internet (la voz del niño no sale del ordenador)</span>':'<span class="no">reconocimiento del navegador (necesita internet)</span>'}</div>${enLocal()?'<div>Datos: <span class="ok">guardados en este aparato</span></div>':''}</div></div>
   ${guardado?`<div class="guardado"><i>${ic('check')}</i><div><b>Cambios guardados</b><br><span class="nota">La voz y el sonido se han actualizado correctamente.</span></div></div>`:''}`;

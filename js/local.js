@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · modo de funcionamiento
    «servidor»: en el ordenador, con «Iniciar LeeLEEJG» (programa/app.py: voz y oído sin internet).
    «local»: en la tablet o el móvil, instalada desde la web; todo se guarda en el propio aparato (sw.js). */

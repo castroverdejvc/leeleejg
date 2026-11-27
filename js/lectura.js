@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · leer una historia: micrófono, lectura, ayuda, preguntas, cálculo y cromo */
 'use strict';
 let hist=null, sesion=null, audioBlob=null, micProbado=false, sinMic=false;
@@ -64,6 +65,7 @@ function turnoJuntos(ptr){
 function empezarHistoria(h){
   hist = typeof iaVariante==='function' ? iaVariante(h) : h;   // al volver a leerla, las preguntas nuevas aprobadas (Ayudante IA)
   if(typeof conSeisPreguntas==='function' && p6Activo()) hist = conSeisPreguntas(hist);   // 18/11/2026: 6 preguntas solo con texto (preguntas6.js)
+  if(typeof conCalculoLibro==='function') hist = conCalculoLibro(hist);   // 27/11/2026: cada lectura de libro acaba con un reto de sumas o restas
   sesion=null; audioBlob=null; lect=null;
   sinMic=false;   // «Leer sin micrófono» vale solo para una historia: en la siguiente se vuelve a ofrecer
   if(!micProbado && navigator.mediaDevices) ir('mic'); else ir('lectura');
@@ -90,7 +92,7 @@ function marcapaginasHTML(){
 }
 function seguirDondeLoDejo(){
   const s=sesionAMedias();
-  if(s){ hist=historia(s.historiaId); if(s.pregIA && typeof iaVariante==='function') hist=iaVariante(hist, true); if(s.p6 && typeof conSeisPreguntas==='function') hist=conSeisPreguntas(hist); sesion=JSON.parse(JSON.stringify(s)); sesion._audioSubido=true; audioBlob=null; lect=null;
+  if(s){ hist=historia(s.historiaId); if(s.pregIA && typeof iaVariante==='function') hist=iaVariante(hist, true); if(s.p6 && typeof conSeisPreguntas==='function') hist=conSeisPreguntas(hist); if(typeof conCalculoLibro==='function') hist=conCalculoLibro(hist); sesion=JSON.parse(JSON.stringify(s)); sesion._audioSubido=true; audioBlob=null; lect=null;
     qi=sesion.preguntas.length; qEst=null; cEst=null;
     if(qi<hist.preguntas.length) ir('pregunta'); else if(hist.calculo && !sesion.calculo) ir('calculo'); else ir('cromonuevo');
     return; }
@@ -160,6 +162,7 @@ definir('lectura', {nav:'historias', pintar(modo){
   <p class="ayuda-tecla">Si una palabra es difícil, tócala. · Si ya la has leído y no se pone verde, pulsa «Siguiente».</p>`;
   aplicarLetra();
   palabras = pintarTexto($('#texto'), h.lineas);
+  if(typeof ilustracionesLibroHTML==='function') $('#texto').insertAdjacentHTML('beforebegin', ilustracionesLibroHTML(h));   // 27/11/2026: ilustraciones del libro
   marcarJuntos();
   $('#btnJuntos').onclick=()=>{ const orden=['no','adulto','voz']; aj.juntos=orden[(orden.indexOf(aj.juntos||'no')+1)%3]; guardarAj(); const ptr=lect?lect.puntero||0:0; if(ptr>0){ $('#btnJuntos').innerHTML=JUNTOS_TXT[aj.juntos]; marcarJuntos(); return; } cancelarLectura(); ir('lectura'); };
   $('#texto').addEventListener('click', e=>{ const w=e.target.closest('.w'); if(w) ayudaPalabra(+w.dataset.i); });
@@ -323,6 +326,8 @@ definir('pregunta', {nav:'historias', pintar(){
   const etiqueta = e.resuelta ? {t:'Respuesta correcta', cls:'verde'} : e.intentos ? {t:'Volver a intentarlo', cls:'morada'} : {t:`Pregunta ${qi+1} de ${T} · ${hist.p6?'Lee y toca':'Escucha y toca'}`};
   $('#s-pregunta').innerHTML = `<div class="card preg">${cabPaso(2+qi, etiqueta, puntos)}
     <h2>${esc(conNombre(q.q))}</h2>${q.frase?`<p class="preg-frase">${esc(conNombre(q.frase))}</p>`:''}
+    ${(()=>{ if(!hist.p6 || typeof f3Activo!=='function' || !f3Activo(sesion)) return ''; const f=fallosEnLectura(); if(!f) return ''; const rojo=f>=F3_MAX, ambar=f===F3_MAX-1;
+      return `<div class="aviso-fallos" role="status" style="margin:8px 0 12px;padding:10px 14px;border-radius:14px;font-weight:800;text-align:center;border:2px solid ${rojo?'#c62828':ambar?'#ef6c00':'#f9a825'};background:${rojo?'#ffebee':ambar?'#fff3e0':'#fff8e1'};color:${rojo?'#b71c1c':'#7a4a00'}">${rojo?'⛔':'⚠️'} ${esc(avisoFallosP6(f))}</div>`; })()}
     ${e.intentos && !e.resuelta ? `<div class="aviso-int">${hist.p6?'Lee otra vez despacio y prueba.':'Escucha otra vez y prueba.'}</div>` : ''}
     ${e.resuelta ? '' : `<button class="altavoz" type="button" id="btnOirQ" aria-label="Escuchar la pregunta">${ic('altavoz')}</button>`}
     <div class="ops${hist.p6?' ops-texto':''}">${e.orden.map((o,i)=>{ const cls = o.ok && e.resuelta ? 'bien' : e.mal.has(i) ? 'mal' : '';
@@ -336,11 +341,15 @@ definir('pregunta', {nav:'historias', pintar(){
   if($('#btnSigQ')) $('#btnSigQ').onclick=siguientePregunta;
   if(!e.intentos && !e.resuelta && !e.leida){ e.leida=true; const intro = qi===0 ? `¡Muy bien, ${nombre()}! Ahora unas preguntas. ` : ''; if(aj.audioPreguntas===false){ if(intro) decir(intro); } else { const b=$('#btnOirQ'); if(b) b.classList.add('hablando'); decir(intro+conNombre(q.q)).then(()=>{ const b2=$('#btnOirQ'); if(b2) b2.classList.remove('hablando'); }); } }
 }, salir(p){ if(p!=='pista' && p!=='pregunta') callar(); }});
+/* fallos de toda la lectura hasta ahora: los de las preguntas ya acertadas + los de la que tiene delante */
+function fallosEnLectura(){ return fallosP6(sesion) + (qEst && !qEst.resuelta ? qEst.mal.size : 0); }
 function responder(i){
   const e=qEst, o=e.orden[i], q=hist.preguntas[qi]; if(e.resuelta) return; e.intentos++;
   if(o.ok){ e.resuelta=true; sonido('bien'); const f=['¡Muy bien!','¡Eso es!','¡Genial!','¡Correcto!'][Math.floor(Math.random()*4)]; decir(f);
     sesion.preguntas.push({q:conNombre(q.q)+(q.frase?' '+conNombre(q.frase):''), ok:e.intentos===1, intentos:e.intentos, pista:e.pista, ...(q.auto?{auto:true}:{})}); sesion.aciertos=sesion.preguntas.filter(x=>x.ok).length; guardarSesionActual(); }
-  else { e.mal.add(i); sonido('mal'); decir(hist.p6 ? 'Casi. Lee otra vez despacio y prueba.' : 'Casi. Escucha otra vez y prueba.'); }
+  else { e.mal.add(i); sonido('mal');
+    const fT = (hist.p6 && typeof f3Activo==='function' && f3Activo(sesion)) ? fallosEnLectura() : 0;   // 22/11/2026: aviso hablado con los fallos de toda la lectura
+    decir(fT ? 'Casi. '+avisoFallosP6(fT) : hist.p6 ? 'Casi. Lee otra vez despacio y prueba.' : 'Casi. Escucha otra vez y prueba.'); }
   ir('pregunta');
 }
 function siguientePregunta(){ qi++; qEst=null; if(qi<hist.preguntas.length) ir('pregunta'); else if(hist.calculo){ cEst=null; ir('calculo'); } else ir('cromonuevo'); }

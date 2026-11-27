@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · «Escribo en ligada» (24/10/2026): repasar con el dedo o el lápiz del iPad letras, sílabas y palabras
    en letra ligada (la del cole), sobre una pauta. La letra sale en gris con un punto verde donde se empieza.
    Al pulsar «¡Ya está!» se comprueba que el trazo va por encima de la letra (que no se sale), que la cubre entera,

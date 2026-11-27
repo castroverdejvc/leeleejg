@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · reto de números después de cada historia (24/10/2026).
    Pedido por la familia: sumas y restas «algo más difíciles», siempre con 4 opciones, y una de ellas a veces
    «Todas son correctas» o «Ninguna es correcta». 5 niveles que suben y bajan solos:
@@ -66,7 +67,7 @@ function otraDistinta(o, r, usadas){
 function retoPara(h, nivel, r=Math.random){
   const c=h.calculo;
   // nivel 1 (o historias sin reto): el de la historia, con su cuarta opción
-  if(nivel<=1 && c){
+  if(nivel<=1 && c && !c.libro){
     if(c.tipo==='contar'){
       const quita = r()<0.25; let nums=c.ops.slice();
       if(quita){ const otro=cercanos(c.resultado, r, 1, nums.map(Number))[0]; nums[c.ok]=String(otro); }

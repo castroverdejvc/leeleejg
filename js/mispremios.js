@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · «Mis premios» (24/10/2026): todo lo que gana, en una sola pantalla para el niño, con dibujos y barras:
    sus estrellas, lo próximo (muñeco, juego, revista, caja) y cuánto le falta, el sobre de hoy, lo del fin de semana
    (tele, móvil, pelis), lo que tiene para recoger y sus colecciones. Solo enseña: no cambia ninguna regla. */

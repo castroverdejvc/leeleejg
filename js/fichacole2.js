@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · ficha de lengua del cole «p, t, d y f» (6/11/2026). La familia mandó dos hojas:
    «Subraya la p y rodea la t» (pantalón, pito, patines, patata) · «Busca en la sopa de letras» (púa, dedo, sofá, fiesta) ·
    «Colorea lo que contiene la t» (calcetines, pintura, peonza, robot, ducha, tambor) · «Repasa y completa con p o d»

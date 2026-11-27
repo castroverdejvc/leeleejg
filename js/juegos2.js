@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · más juegos (lógica, lectura y números). Cada partida apunta aciertos y fallos. */
 'use strict';
 /* dificultad que se adapta: sube cuando acierta casi todo y baja cuando falla mucho (mira sus últimas partidas) */

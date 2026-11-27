@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · Familia › Premios (31/10/2026). Decidido por la familia:
    - Un solo sitio para los premios: qué se gana, cómo, el límite y lo que hay por dar, y se cambia todo desde aquí.
    - Premios nuevos de la familia («cada N ⭐» acumuladas, con máximo por semana si se quiere).
@@ -44,6 +45,8 @@ function premiosFamiliaHTML(p){
     'Por estrellas',
     `Lleva ${estTxt(cj.est)} ⭐.${cj.sig?` Próxima: ${esc(nombreCaja(cj.sig.tipo).replace(/^una /,''))} a los ${cj.sig.v} ⭐ (faltan ${estTxt(cj.sig.v-cj.est)}; ${cj.ver?'<b>ya la ve</b>':'todavía no la ve'}).`:''}${cj.pend?` <b class="pf-pend">${cj.pend} por dar</b>`:''}`,
     cajaPend?`<div class="pf-dar">${cajaPend.tipo==='grande'?dar('pfCajaOP','Ya le he dado la caja: One Piece')+dar('pfCajaPK','Ya le he dado la caja: Pokémon'):dar('pfCajaPK','Ya le he dado la caja')}</div>`:''));
+  { const cl=typeof cajasLibroPend==='function' ? cajasLibroPend(p) : [], dadasL=(cfgDe(p).cajasLibroLog||[]).length;
+    filas.push(fila('📖','Caja de Pokémon por terminar un libro', 'Una caja pequeña de Pokémon cada vez que termina un libro aprobado.', 'Por libro', `Cajas dadas por libros: ${dadasL}.${cl.length?` <b class="pf-pend">${cl.length} por dar</b> (${cl.map(l=>esc(l.titulo)).join(', ')})`:''}`, cl.length?`<div class="pf-dar">${dar('pfCajaLibro','Ya le he dado la caja del libro «'+esc(cl[0].titulo)+'»')}</div>`:'')); }
   filas.push(fila('🐾','Muñeco (en el programa)', `Cada ${pfSel('estCriatura',[5,6,8,10,12],pfEst)}.`, 'Por estrellas', `${criaturasDe(p).length} muñecos; el próximo, en ${progresoCada(p,'estCriatura').falta} ⭐.`));
   filas.push(fila('🎮','Juego nuevo (en el programa)', `Cada ${pfSel('estJuego',[15,20,30,40,50],pfEst)}. Se juega cuando acaba lo de hoy.`, `${pfSel('minutos',[0,5,10,15,20,30,45,60],x=>x?x+' min al día':'Sin límite de tiempo')}`, `${juegosAbiertos(p)} de ${typeof JUEGOS!=='undefined'?JUEGOS.length:'?'} juegos abiertos.`));
   // premios nuevos de la familia
@@ -69,6 +72,7 @@ function tareasFamiliaHTML(p){
     <p class="nota" style="margin-bottom:10px">Lo marca el programa solo. Las estrellas cuentan para los premios por estrellas (muñecos, juegos, móvil, revistas, cofre y los premios nuevos). <b>Los cambios cuentan desde hoy.</b></p>
     <div class="pf-tabla"><table><thead><tr><th>Tarea</th><th>⭐ Estrellas</th><th>📺 Tele</th><th>Cuenta también para</th></tr></thead><tbody>
     ${fila('📖','Lectura del día (la 1.ª vez)', pfSel('eDia',e5,pfEst), pfSel('tDia',[0,5,10,15,20,30],pfMin), '🎬 Peli del viernes · 🎴 Sobre del día · 🎯 Objetivos')}
+    ${fila('📖','Lectura de un libro (nuevo fragmento)', pfSel('eLibro',e5,pfEst), pfSel('tLibro',[10,15,20,25,30,45],pfMin), 'Siempre da más que una extra (mínimo +5 min y +1 ⭐) · 🍿 Peli del sábado · 🎴 Sobre · 🎯 Objetivos')}
     ${fila('📚','Lectura extra nueva', pfSel('eExtra',e5,pfEst), pfSel('tExtra',[0,5,10,15,20,30],pfMin), '🍿 Peli del sábado · 🎴 Sobre del día · 🎯 Objetivos')}
     ${fila('🆕','Historia nueva de sus temas', pfSel('eNueva',e5,pfEst), 'Como «Volver a leer»', '🎯 Objetivos («días leyendo»)')}
     ${fila('🔁','Volver a leer', pfSel('eRelee',e5,pfEst), pfSel('tRelee',[0,2,5,10],pfMin), '')}
@@ -108,6 +112,7 @@ function activarPremiosFamilia(p){
   on('pfSobreTodos', ()=>{ darSobres(p, sobresDe(p).pend); volver('Apuntados'); });
   on('pfRevista', ()=>{ const cf=cfgDe(p); cf.revistasLog=(cf.revistasLog||[]).concat([{f:new Date().toISOString()}]).slice(-500); guardarAj(); volver('Apuntado'); });
   const caja=cual=>{ const cj=cajasHitos(p), t=cj.ganados[cj.dadas]; if(!t) return; const cf=cfgDe(p); cf.cajasLog=(cf.cajasLog||[]).concat([{f:new Date().toISOString(), tipo:t.tipo, v:t.v, cual}]).slice(-200); guardarAj(); volver('Apuntado'); };
+  on('pfCajaLibro', ()=>{ const cl=cajasLibroPend(p); if(cl.length){ cajaLibroDar(p, cl[0].id); volver('Apuntado'); } });
   on('pfCajaOP', ()=>caja('One Piece')); on('pfCajaPK', ()=>caja('Pokémon'));
 }
 

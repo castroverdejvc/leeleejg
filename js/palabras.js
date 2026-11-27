@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · leer mejor (24/10/2026):
    1) Releer para ir más rápido: al terminar una historia leída otra vez, la gráfica de sus palabras por minuto
       en cada lectura («La primera vez 8, hoy 12 🚀»); al leer una nueva, el reto de leerla otra vez.

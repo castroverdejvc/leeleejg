@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · juegos de toda la vida (hechos para LeeLEEJG). Se abre uno cada pocas actividades;
    la familia decide cuántos minutos al día y si hay que leer antes. */
 'use strict';
@@ -284,7 +285,7 @@ const JUEGOS = [
 
 /* ---------- tiempo de juego y permiso ---------- */
 function segJuegoHoy(p=perfil()){ return (cfgDe(p).juegoDias||{})[claveDia(new Date())] || 0; }
-const leidoHoy = (p=perfil()) => sesDe(p.id).some(s=>!s.incompleta && !esComp(s.historiaId) && claveDia(s.fecha)===claveDia(new Date()));
+const leidoHoy = (p=perfil()) => sesDe(p.id).some(s=>!s.incompleta && (!esComp(s.historiaId) || (typeof esLibro==='function' && esLibro(s.historiaId))) && claveDia(s.fecha)===claveDia(new Date()));
 /* 30/10/2026 (la familia): los juegos se abren cuando termina lo de hoy (lectura del día, repaso de fichas y ficha nueva del cole) */
 function puedeJugar(p=perfil()){
   if(p.prueba) return {ok:true};

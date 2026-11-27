@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · fichas de lengua del cole hechas en el programa (28/10/2026). La familia mandó la hoja:
    «Repasa» (a e i o u) · «Une lo que corresponde» (empieza por e / por o: elefante, oso, estrella, ojos) ·
    «Subraya las palabras con m» (miel, mamá, soso, ala, mimo, mano) · «Colorea lo que contiene n» (uno, mesa, lino,

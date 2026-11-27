@@ -1,7 +1,9 @@
 <!doctype html>
+<!-- © 2026 José Luis Valiño Castedo. Todos los derechos reservados. -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="author" content="José Luis Valiño Castedo">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>LeeLEEJG</title>
 <meta name="theme-color" content="#1E7BF2">
@@ -100,6 +102,8 @@
     <section id="s-letrasfin" class="pantalla" hidden></section>
     <section id="s-tele" class="pantalla" hidden></section>
     <section id="s-extra" class="pantalla" hidden></section>
+    <section id="s-libros" class="pantalla" hidden></section>
+    <section id="s-libro" class="pantalla" hidden></section>
     <section id="s-cambiar" class="pantalla" hidden></section>
   </main>
 </div>
@@ -115,6 +119,7 @@
       <button type="button" data-nava="revisar"><span data-icono="hoja"></span>Revisar lecturas</button>
       <button type="button" data-nava="grupo"><span data-icono="usuarios"></span>Grupo</button>
       <button type="button" data-nava="fichas"><span data-icono="hoja"></span>Fichas de clase</button>
+      <button type="button" data-nava="libroscfg"><span data-icono="hoja"></span>Libros</button>
       <button type="button" data-nava="ia"><span data-icono="bombilla"></span>Ayudante IA</button>
       <div class="sep">Configuración</div>
       <button type="button" data-nava="cfgpremios"><span data-icono="estrella"></span>Premios</button>
@@ -132,6 +137,7 @@
     <section id="s-revisar" class="pantalla" hidden></section>
     <section id="s-grupo" class="pantalla" hidden></section>
     <section id="s-fichas" class="pantalla" hidden></section>
+    <section id="s-libroscfg" class="pantalla" hidden></section>
     <section id="s-perfil" class="pantalla" hidden></section>
     <section id="s-imagenes" class="pantalla" hidden></section>
     <section id="s-vozsonido" class="pantalla" hidden></section>
@@ -187,6 +193,7 @@ addEventListener('load', function(){ setTimeout(function(){ if(!window.leeArranc
 <script src="js/fichacole.js"></script>
 <script src="js/fichacole2.js"></script>
 <script src="js/aprendeficha.js"></script>
+<script src="js/fichasingles.js"></script>
 <script src="js/caligrafia.js"></script>
 <script src="js/palabras.js"></script>
 <script src="js/mispremios.js"></script>
@@ -199,6 +206,7 @@ addEventListener('load', function(){ setTimeout(function(){ if(!window.leeArranc
 <script src="js/ia.js"></script>
 <script src="js/sincro.js"></script>
 <script src="js/nube.js"></script>
+<script src="js/libros.js"></script>
 <script src="js/pestanas.js"></script>
 <script src="js/arranque.js"></script>
 </body>

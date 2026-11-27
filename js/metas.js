@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · revistas, objetivos de la semana y el cofre del tesoro (24/10/2026). Decidido por la familia:
    - Revistas (de verdad, la elige con papá o mamá): como mucho 2 a la semana (de sábado a viernes):
      la 1.ª al llegar a 45 ⭐ en la semana y la 2.ª a 75 ⭐ (aj.premios.revista1 / revista2).
@@ -99,6 +100,8 @@ function premiosRealesHTML(){
   const p=perfil(); if(p.prueba) return ''; const r=revistasDe(p), c=cajasHitos(p); let h='';
   if(r.activo && r.pend) h+=`<button type="button" class="card acceso premio-real revista" data-dar="revista"><span class="emo-g">📰</span><span><b>${r.pend===1?'¡Has ganado una revista!':`¡Tienes ${r.pend} revistas!`}</b><span class="nota">Elígela con papá o mamá. Cuando te la den, tocad aquí.</span></span></button>`;
   if(c.activo && c.pend){ const t=c.ganados[c.dadas]; h+=`<button type="button" class="card acceso premio-real caja" data-dar="caja"><span class="emo-g">🎁</span><span><b>¡GRAN PREMIO! ${esc(nombreCaja(t.tipo).replace(/^una /,'Una '))}</b><span class="nota">¡Has llegado a ${t.v} ⭐! Pídesela a papá o a mamá. Cuando te la den, tocad aquí.</span></span></button>`; }
+  const cl = typeof cajasLibroPend==='function' ? cajasLibroPend(p) : [];
+  if(cl.length){ const l=cl[0]; h+=`<button type="button" class="card acceso premio-real caja" data-dar="cajalibro" data-libro="${esc(l.id)}"><span class="emo-g">🎁</span><span><b>¡GRAN PREMIO! Una caja de Pokémon</b><span class="nota">¡Has terminado el libro «${esc(conNombre(l.titulo))}»! Pídesela a papá o a mamá. Cuando te la den, tocad aquí.</span></span></button>`; }
   return h;
 }
 function activarPremiosReales(raiz){
@@ -113,6 +116,7 @@ function activarPremiosReales(raiz){
         if(!bien){ $('#darMsg',d.el).textContent=conPin?'PIN incorrecto':'No es correcto'; return; }
         const cf=cfgDe(p), f=new Date().toISOString();
         if(tipo==='revista') cf.revistasLog=(cf.revistasLog||[]).concat([{f}]).slice(-500);
+        else if(tipo==='cajalibro') cajaLibroDar(p, b.dataset.libro);
         else { const cual=caja.tipo==='grande' ? (($$('input[name=cualCaja]',d.el).find(x=>x.checked)||{}).value||'') : 'Pokémon'; cf.cajasLog=(cf.cajasLog||[]).concat([{f, tipo:caja.tipo, v:caja.v, cual}]).slice(-200); }
         guardarAj(); d.cerrar(); sonido('cromo'); aviso('Apuntado'); ir(actual==='premios'?'premios':'inicio'); }}, {t:'Todavía no', cls:'btn'}]});
     setTimeout(()=>{ const i=$('#darRes',d.el); if(i) i.focus(); },100); });

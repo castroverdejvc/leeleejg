@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · voz (Piper en el programa o la del navegador) y sonidos */
 'use strict';
 let vozNav=null; const audioVoz = new Audio(); let vozFin=null;

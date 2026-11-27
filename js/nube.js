@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · copias automáticas entre el ordenador y la tablet, siempre, sin botones.
    Usa un pequeño programa de Google Apps Script en la cuenta de Google de la familia: guarda las copias en Mi unidad › LeeLEEJG.
    Cada aparato deja ahí su copia (LeeLEEJG-<aparato>.leelee.json) y junta las de los demás al abrirse y cada 2 minutos

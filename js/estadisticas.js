@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · ranking de semanas y estadísticas de todo (Familia › Evolución › «Ranking y estadísticas»), 23/10/2026.
    Pedido por la familia: «un ranking por semanas de horas que leyó y horas que pudo ver tele; también por los regalos
    (cuántos muñecos, cuántos cromos…). Quiero estadísticas de todo y que me haga las valoraciones más importantes».

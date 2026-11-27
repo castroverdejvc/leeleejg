@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · cada día: 2 preguntas sobre sus gustos (se le leen y elige con dibujos) y 1 adivinanza.
    La familia ve las respuestas en Evolución › Gustos y premios. */
 'use strict';

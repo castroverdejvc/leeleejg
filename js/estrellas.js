@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · estrellas ⭐ (24/10/2026): todo lo que hace suma a una sola barra, para repartir los premios de forma más homogénea.
    Decidido por la familia:
    - lectura del día (la primera vez) ⭐⭐⭐ · lectura extra nueva o historia nueva de sus temas ⭐⭐ · volver a leer ⭐
@@ -35,7 +36,7 @@ function calcularEventos(p, c){
   sesDe(p.id).filter(s=>!s.incompleta && s.fecha).sort((a,b)=>a.fecha<b.fecha?-1:1).forEach(s=>{
     const primera=!vistas.has(s.historiaId); vistas.add(s.historiaId);
     let tipo, n; const R=premiosCfg(s.fecha);   // 31/10: las estrellas de cada tarea se pueden cambiar (cuentan desde ese día)
-    if(esComp(s.historiaId)){ tipo=primera?'extra':'relee'; n=primera?+R.eExtra||0:+R.eRelee||0; }
+    if(esComp(s.historiaId)){ tipo=primera?'extra':'relee'; n=primera?(typeof esLibro==='function' && esLibro(s.historiaId) ? eLibroDe(R) : +R.eExtra||0):+R.eRelee||0; }
     else if(primera && esPropuesta(p, s.historiaId)){ tipo='dia'; n=+R.eDia||0; }
     else if(primera){ tipo='nueva'; n=+R.eNueva||0; }
     else { tipo='relee'; n=+R.eRelee||0; }
@@ -44,7 +45,7 @@ function calcularEventos(p, c){
   });
   const estFicha = (f, bien) => { const R=premiosCfg(f); return bien ? +R.eFichaBien||0 : +R.eFicha||0; };   // ⭐ (⭐⭐ con un 80 % bien o más)
   LOGS_FICHA.forEach(k=>(c[k]||[]).forEach(x=>{ if(!x.f) return; const n=+x.n||0; ev.push({f:x.f, n: estFicha(x.f, n && pctBien(+x.bien||0, n)>=0.8), tipo:'ficha'}); }));
-  (c.trabajosLog||[]).forEach(x=>{ if(!x.f) return; const a=+x.a||0, e=+x.e||0; ev.push({f:x.f, n: estFicha(x.f, (a+e) && pctBien(a, a+e)>=0.8), tipo:'trabajo'}); });
+  (c.trabajosLog||[]).forEach(x=>{ if(!x.f) return; const a=+x.a||0, e=+x.e||0; ev.push({f:x.f, n: String(x.t||'').startsWith('ing_') ? (+premiosCfg(x.f).eFicha||0) : estFicha(x.f, (a+e) && pctBien(a, a+e)>=0.8), tipo:'trabajo'}); });   // 8.8: cada ficha de inglés (ing_*) da siempre eFicha ⭐ (1)
   LOGS_MINI.forEach(k=>(c[k]||[]).forEach(x=>{ if(!x.f) return; const n=+x.n||0; ev.push({f:x.f, n: estFicha(x.f, n && pctBien(+x.bien||0, n)>=0.8), tipo:'mini'}); }));
   // 18/11/2026: fichas en papel del cole hechas en casa (las apunta la familia): ePapel ⭐ cada una
   (c.papelLog||[]).forEach(x=>{ if(!x.f) return; ev.push({f:x.f, n:(+x.n||0)*(+premiosCfg(x.f).ePapel||0), tipo:'papel'}); });
@@ -63,12 +64,14 @@ function estrellasEntre(p=perfil(), desde=CORTE_PREMIOS, hasta=null){
   const d=+new Date(desde), h=hasta?+new Date(hasta):Infinity;
   return Math.round(estrellasEventos(p).filter(e=>{ const t=+new Date(e.f); return t>=d && t<h; }).reduce((a,e)=>a+e.n,0)*100)/100;   // con decimales desde el 18/11/2026
 }
+/* 27/11/2026: la lectura de un libro da siempre al menos 1 ⭐ más que una lectura extra */
+const eLibroDe = R => Math.max(+R.eLibro||0, (+R.eExtra||0)+1);
 const estrellasDe = (p=perfil()) => estrellasEntre(p);
 /* estrellas que da una lectura concreta (para el final de la lectura) */
 function estrellasDeSesion(p, s){
   const antes=sesDe(p.id).some(x=>x.id!==s.id && !x.incompleta && x.historiaId===s.historiaId && x.fecha<s.fecha), R=premiosCfg(s.fecha);
   const k = s.p6 && typeof factorP6==='function' ? factorP6(s) : 1;
-  if(esComp(s.historiaId)) return k*(antes ? +R.eRelee||0 : +R.eExtra||0);
+  if(esComp(s.historiaId)) return k*(antes ? +R.eRelee||0 : (typeof esLibro==='function' && esLibro(s.historiaId) ? eLibroDe(R) : +R.eExtra||0));
   return k*(antes ? +R.eRelee||0 : esPropuesta(p, s.historiaId) ? +R.eDia||0 : +R.eNueva||0);
 }
 function estrellasChipHTML(s){ const p=perfil(); if(p.prueba) return ''; const n=estrellasDeSesion(p, s); if(!n) return ''; return `<span class="chip chip-estrella">${'⭐'.repeat(Math.max(1,Math.min(3,Math.round(n))))} +${estTxt(n)}</span>`; }

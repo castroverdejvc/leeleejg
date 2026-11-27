@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · premios de casa (31/10/2026). Decidido por la familia:
    - En la pestaña Premios, junto a la tele, una tarjeta con los premios de verdad que dan papá o mamá:
      sobres de cartas (como mucho 4 por semana), revistas (como mucho 2), el cofre (cajas) cuando falta el 20 %

@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · ideas de la familia (24/10/2026): pasaporte de fiestas, calendario de Adviento, carta a los Reyes
    (o al Apalpador, a Papá Noel…) escrita letra a letra, grabación para los abuelos, racha de días leyendo
    y frases que felicitan el esfuerzo. */

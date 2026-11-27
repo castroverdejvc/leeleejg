@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · pantallas del niño: perfiles, inicio, calendario, historias, ajustes de lectura, álbum y práctica */
 'use strict';
 
@@ -31,8 +32,9 @@ definir('inicio', {nav:'inicio', pintar(){
   ${atrasadasHTML()}
   ${temporadaHTML()}
   ${marcapaginasHTML()}
+  ${typeof libroHoyHTML==='function' ? libroHoyHTML() : ''}
   <article class="card hoy"><div class="ft">${imgHTML(h.portada,true)}</div>
-    <div class="tx"><span class="pill">${h.especial?iconoEspecial(h.especial)+' ':''}Tu historia de hoy · Día ${diaPersonal(h)||dHoy}</span>
+    <div class="tx"><span class="pill">${h.especial?iconoEspecial(h.especial)+' ':''}${typeof librosVisibles==='function' && librosVisibles().length ? 'Historia de siempre' : 'Tu historia de hoy'} · Día ${diaPersonal(h)||dHoy}</span>
       <h1>${esc(conNombre(h.titulo))}</h1><p>${esc(conNombre(h.resumen))}</p>
       ${hecha?'<span class="pill verde">'+ic('check')+(hoyLeida?' ¡Ya la has leído hoy!':' ¡Ya la has leído!')+'</span>':''}
       <button class="btn btn-p btn-xl" type="button" id="btnLeerHoy">${hecha?'Leer otra vez':'Leer'} ${ic('flecha')}</button></div></article>
@@ -68,7 +70,7 @@ definir('inicio', {nav:'inicio', pintar(){
   if(typeof activarSobreInicio==='function') activarSobreInicio();
   if(typeof activarPruebaNivel==='function') activarPruebaNivel();
   if($('#btnSeguirHist')) $('#btnSeguirHist').onclick=seguirDondeLoDejo;
-  activarAvisoTemas($('#s-inicio')); activarAtrasadas($('#s-inicio')); activarTemporada($('#s-inicio'));
+  activarAvisoTemas($('#s-inicio')); activarAtrasadas($('#s-inicio')); activarTemporada($('#s-inicio')); f_('activarLibroHoy', $('#s-inicio'));
   setTimeout(()=>{ if(actual==='inicio') comprobarPremios(); }, 400);
   if(typeof avisarSorpresa==='function') avisarSorpresa();
   if(typeof avisarRecord==='function') avisarRecord();

@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · cuatro pestañas (30/10/2026). Pedido por la familia: «al abrir el programa el niño está perdido, todo está
    suelto». Ahora arriba hay cuatro pestañas grandes:
    - Hoy: lo que toca hoy (lectura del día, repaso de fichas y ficha nueva del cole). Cuando está todo, se abren los juegos.
@@ -18,7 +19,7 @@ const PESTANAS = [
 ];
 /* a qué pestaña pertenece cada pantalla (para marcarla arriba) */
 const PESTANA_DE_NAV = {inicio:'inicio', historias:'leer', calendario:'leer', cromos:'cromos', practicar:'actividades', repaso:'actividades', juegos:'actividades'};
-const PESTANA_DE_PANT = {tele:'premios', mispremios:'premios', temporada:'leer', ordenar:'leer', extra:'leer', adviento:'actividades', carta:'actividades',
+const PESTANA_DE_PANT = {tele:'premios', mispremios:'premios', temporada:'leer', ordenar:'leer', extra:'leer', libros:'leer', libro:'leer', adviento:'actividades', carta:'actividades',
   adivinanzas:'actividades', gustos:'actividades', palabrasdia:'actividades', aprender:'actividades', aprende:'actividades', deportes:'actividades', buzon:'leer',
   leer:'leer', actividades:'actividades', premios:'premios'};
 function pestanaDe(p){ const d=PANT[p]||{}; return PESTANA_DE_PANT[p] || PESTANA_DE_NAV[d.nav] || ''; }
@@ -39,7 +40,8 @@ function fichaColeEstado(p=perfil(), F=null){
 }
 function tareasHoy(p=perfil()){
   const h=historiaDeHoy(), c=leidas(), cfg=cfgDe(p), out=[];
-  out.push({id:'lectura', t:'Lectura del día', sub:conNombre(h.titulo), foto:h.portada, hecha:!!c[h.id], btn:'Leer', min:teleCfg().propuesta});
+  if(typeof librosVisibles==='function' && librosVisibles().length){ const l=libroActual(p); out.push({id:'lectura', t:'Lectura del día', sub:'Elige tu libro: '+conNombre(l.titulo), foto:l.portada, hecha:libroLeidoHoy(p), btn:'Elegir', min:teleCfg().libro}); }
+  else out.push({id:'lectura', t:'Lectura del día', sub:conNombre(h.titulo), foto:h.portada, hecha:!!c[h.id], btn:'Leer', min:teleCfg().propuesta});
   if(typeof FICHAS!=='undefined' && FICHAS.length){
     const pend=typeof pendientesHoy==='function' ? pendientesHoy().length : 0, hecho=(cfg.repasoLog||[]).some(x=>x.f && claveDia(x.f)===hoyK());
     out.push({id:'repaso', t:'Repaso de fichas', sub: hecho ? '¡Repasado!' : pend ? `${Math.min(10,pend)} ${Math.min(10,pend)===1?'palabra':'palabras'}` : 'Hoy no hay nada que repasar', emo:'📝', hecha: hecho || !pend, btn:'Empezar', min:teleCfg().ficha});
@@ -50,7 +52,7 @@ function tareasHoy(p=perfil()){
   return out;
 }
 function irATarea(id){
-  if(id==='lectura') empezarHistoria(historiaDeHoy());
+  if(id==='lectura'){ if(typeof librosVisibles==='function' && librosVisibles().length) ir('libros'); else empezarHistoria(historiaDeHoy()); }
   else if(id==='repaso'){ if(typeof empezarRepaso==='function' && pendientesHoy().length) empezarRepaso(null); else ir('repaso'); }
   else if(id.startsWith('fichacole')){ const fid=id.split(':')[1]; const F=(typeof listaFichasCole==='function'?listaFichasCole():[FICHA_COLE]).find(x=>!fid || x.id===fid) || FICHA_COLE;
     const P=F.pasos; const sig=P.find(x=>!hechoHoyCole(x)) || P[0];
@@ -82,8 +84,8 @@ function activarTareas(raiz){ $$('[data-tarea]', raiz).forEach(b=>b.onclick=()=>
 function historiaHoyHTML(){
   const h=historiaDeHoy(), c=leidas(), hecha=!!c[h.id], dHoy=diaDeHoy();
   const hoyLeida=hecha && misSes().some(s=>s.historiaId===h.id && claveDia(s.fecha)===claveDia(new Date()));
-  return `<article class="card hoy"><div class="ft">${imgHTML(h.portada,true)}</div>
-    <div class="tx"><span class="pill">${h.especial?iconoEspecial(h.especial)+' ':''}Tu historia de hoy · Día ${diaPersonal(h)||dHoy}</span>
+  return f_('libroHoyHTML') + `<article class="card hoy"><div class="ft">${imgHTML(h.portada,true)}</div>
+    <div class="tx"><span class="pill">${h.especial?iconoEspecial(h.especial)+' ':''}${typeof librosVisibles==='function' && librosVisibles().length ? 'Historia de siempre' : 'Tu historia de hoy'} · Día ${diaPersonal(h)||dHoy}</span>
       <h1>${esc(conNombre(h.titulo))}</h1><p>${esc(conNombre(h.resumen))}</p>
       ${hecha?'<span class="pill verde">'+ic('check')+(hoyLeida?' ¡Ya la has leído hoy!':' ¡Ya la has leído!')+'</span>':''}
       <button class="btn btn-p btn-xl" type="button" id="btnLeerHoy">${hecha?'Leer otra vez':'Leer'} ${ic('flecha')}</button></div></article>`;
@@ -136,13 +138,13 @@ definir('leer', {nav:'', pintar(){
   ${historiaHoyHTML()}
   ${f_('atrasadasHTML')}
   ${f_('temporadaHTML')}
-  ${seccion('Más para leer', [f_('extraHTML'), accesoHTML('historias','🗂️','Historias por temas','Todas las historias, por temas y niveles'), accesoHTML('calendario','📅','Mi calendario', pend?`Tienes ${pend} ${pend===1?'historia':'historias'} sin leer de otros días.`:'Una historia cada día'), f_('pruebaNivelHTML')].join(''))}
+  ${seccion('Más para leer', [f_('extraHTML'), f_('librosHTML'), accesoHTML('historias','🗂️','Historias por temas','Todas las historias, por temas y niveles'), accesoHTML('calendario','📅','Mi calendario', pend?`Tienes ${pend} ${pend===1?'historia':'historias'} sin leer de otros días.`:'Una historia cada día'), f_('pruebaNivelHTML')].join(''))}
   ${f_('chipsTemasHTML')}
   ${f_('buzonHTML')}`;
   const s=$('#s-leer');
   $('#btnLeerHoy').onclick=()=>empezarHistoria(historiaDeHoy());
   if($('#btnSeguirHist')) $('#btnSeguirHist').onclick=seguirDondeLoDejo;
-  activarAtrasadas(s); activarTemporada(s);
+  activarAtrasadas(s); activarTemporada(s); f_('activarLibros', s); f_('activarLibroHoy', s);
   if(typeof activarPruebaNivel==='function') activarPruebaNivel();
 }});
 

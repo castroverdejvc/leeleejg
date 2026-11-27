@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · Ayudante IA (Claude)
    En el ordenador, el motor (app.py + ia_claude.py) llama a la IA con la clave que está guardada en el ordenador.
    En la tablet no hay clave ni se llama a la IA: se ve lo que se preparó en el ordenador (llega al juntar los datos).

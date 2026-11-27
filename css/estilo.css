@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · estilo «Lectura clara» (unifica las 32 maquetas) */
 :root{
   --bg:#F3F8FF; --bg-2:#EAF2FE; --surface:#FFFFFF; --surface-2:#F4F8FE; --line:#DCE6F5; --line-2:#C9D8EE;
@@ -1820,3 +1821,17 @@ svg.criatura.forma6{filter:drop-shadow(0 0 6px rgba(255,200,61,.75))}
 .papel-cuenta{display:flex;gap:18px;align-items:center;justify-content:center;margin:12px 0 4px}
 .papel-cuenta b{font-size:2.6rem;min-width:60px;text-align:center}
 .papel-cuenta .btn{min-width:64px;font-size:1.8rem}
+
+/* 27/11/2026 · ilustraciones de los libros */
+.lib-ilus{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:6px 0 14px}
+.lib-ilu{border:0;padding:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.18)}
+.lib-ilu img{display:block;max-height:260px;max-width:min(100%,420px);width:auto;height:auto}
+@media (max-width:600px){ .lib-ilu img{max-height:190px} }
+.tabla-informe{border-collapse:collapse;width:100%;font-size:.92rem}
+.tabla-informe th,.tabla-informe td{padding:8px 10px;border-bottom:1px solid rgba(15,23,42,.12);text-align:left;vertical-align:top}
+.tabla-informe th{font-size:.8rem;color:#475569}
+.libro-resumen{margin:4px 0 12px}
+.barra-lib{display:block;height:8px;border-radius:6px;background:rgba(15,23,42,.12);overflow:hidden;margin:6px 0}
+.barra-lib i{display:block;height:100%;background:#22A06B;border-radius:6px}
+.fav-lib{position:absolute;top:6px;right:8px;font-size:1.3rem;color:#E0457B;cursor:pointer;line-height:1}
+.libro-cap .extra-carta{position:relative}

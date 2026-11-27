@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · «Mi buzón de ideas»: una vez a la semana (o cuando la familia lo pide) se le pregunta al niño
    qué le gusta del programa y qué quiere que haya: historias de qué, qué ejercicios, si le parecen fáciles o difíciles,
    y al final puede pedir algo con su voz. Las preguntas se le leen y contesta tocando dibujos.

@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · «Aprender jugando» (24/10/2026): juegos educativos muy fáciles de jugar, de lectura, matemáticas e inglés.
    Pedido por la familia: «juegos educativos que den premios: ahorcado de letras, Simon says en inglés, veo veo…
    y todas las opciones de aprendizaje de lectura, matemáticas e inglés que se te ocurran».

@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG 8.7 · 18/11/2026 (reglas de la familia):
    - Después de CADA lectura (del día, extra y releída) hay 6 preguntas SOLO CON TEXTO, sin dibujos.
      Las historias traen 3 o 4 escritas a mano; las que faltan hasta 6 las saca el programa del propio texto
@@ -7,7 +8,12 @@
      El móvil baja solo, porque sale de las estrellas. El reto de números no entra en la cuenta.
    - Ya no se restan los 30 segundos fijos por fallo en las lecturas (en fichas y trabajos sigue igual).
    - Fichas en papel del cole hechas en casa: 1 ⭐ cada una (ePapel); las apunta la familia con el PIN (cfg.papelLog).
-   Cuenta desde el 18/11/2026: solo las lecturas marcadas con «p6» (las hechas ya con estas reglas). */
+   Cuenta desde el 18/11/2026: solo las lecturas marcadas con «p6» (las hechas ya con estas reglas).
+   22/11/2026 (regla de la familia, sustituye a lo de los puntos por pregunta para las lecturas desde ese día):
+   - Se cuentan los FALLOS de todas las preguntas de la lectura juntas (cada respuesta equivocada es 1 fallo).
+   - 0 fallos: premio entero (100 %). 1 fallo: 60 %. 2 fallos: 30 %. 3 fallos o más: la lectura NO puntúa nada (0).
+   - Se le avisa durante la lectura tras cada fallo; tras el tercero puede seguir con las preguntas, pero sin premio.
+   - Las lecturas anteriores al 22/11 se quedan como estaban (puntos ÷ 6). */
 'use strict';
 const CORTE_P6 = new Date(2026, 10, 18);   // miércoles 18/11/2026, 00:00 (no mover: cambia lo ya ganado)
 const P6_TOTAL = 6;
@@ -24,11 +30,31 @@ const puntosTxt = n => estTxt(n);
 const puntoDe = q => { const i=+q.intentos||1; return i<=1 ? 1 : i===2 ? 0.5 : 0; };
 function puntosP6(s){ return (s.preguntas||[]).reduce((a,q)=>a+puntoDe(q), 0); }
 /* por cuánto se multiplica el premio de una lectura: 1 en las de antes; puntos ÷ preguntas en las nuevas */
-function factorP6(s){ if(!s || !s.p6) return 1; const t=+s.totalPreguntas||P6_TOTAL; return t ? Math.max(0, Math.min(1, puntosP6(s)/t)) : 1; }
+/* 22/11/2026: 3 fallos o más en una lectura = 0 ⭐ y 0 min. Desde ese día (no mover: cambia lo ya ganado) */
+const CORTE_F3 = new Date(2026, 10, 22);
+const F3_MAX = 3;                       // con 3 fallos o más, la lectura no puntúa
+const F3_PREMIO = [1, 0.6, 0.3, 0];     // 0, 1, 2, 3+ fallos
+const f3Activo = s => !!(s && s.p6 && s.fecha && +new Date(s.fecha) >= +CORTE_F3);
+/* fallos de una lectura: cada respuesta equivocada de cualquiera de sus preguntas (el reto de números no cuenta) */
+const fallosP6 = s => (s.preguntas||[]).reduce((a,q)=>a+Math.max(0,(+q.intentos||1)-1), 0);
+const factorF3 = f => F3_PREMIO[Math.min(Math.max(0,f|0), F3_MAX)];
+function factorP6(s){ if(!s || !s.p6) return 1; if(f3Activo(s)) return factorF3(fallosP6(s)); const t=+s.totalPreguntas||P6_TOTAL; return t ? Math.max(0, Math.min(1, puntosP6(s)/t)) : 1; }
+/* aviso mientras lee: según los fallos que lleva en toda la lectura */
+function avisoFallosP6(f){
+  if(f<=0) return '';
+  if(f===1) return 'Llevas 1 fallo. Con 3 fallos esta lectura no puntúa.';
+  if(f===2) return 'Llevas 2 fallos. ¡Cuidado! Con 1 fallo más esta lectura no puntúa nada.';
+  return 'Llevas '+f+' fallos: esta lectura ya no puntúa. Puedes seguir con las preguntas que quedan.';
+}
 
 /* ---------- las preguntas que faltan hasta 6, sacadas del texto ---------- */
 const P6_RE = /\[([^|\]]+)\|([^\]]+)\]/g;
 const p6Limpia = l => String(l).replace(P6_RE, '$1');
+/* 8.9 · lecturas de libros (libros.js): el texto no lleva dibujos [palabra|clave]; las preguntas salen de las palabras normales (4 letras o más, sin palabras de relleno) */
+const P6_VACIAS = new Set('para pero como esto esta este esos esas cuando donde porque entonces aunque desde hasta sobre entre cada todo toda todos todas otro otra otros otras mucho mucha muchos muchas poco pocos tambien siempre nunca ahora luego despues antes cuyo cual cuales quien quienes algo nada alguien nadie mismo misma ellos ellas nosotros usted ustedes tengo tiene tienen tenia estoy esta estan estaba estaban hacer hace hacia haber habia fueron seria dijo dice'.split(' '));
+const P6_PLANA = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{4,}/g;
+const p6Planas = l => String(l).match(P6_PLANA)?.filter(t=>!P6_VACIAS.has(normalizar(t))) || [];
+const p6PalabrasDe = (h, l) => h && h.libro ? p6Planas(l) : p6Palabras(l);
 const p6Palabras = l => { const r=[]; String(l).replace(P6_RE, (m,t)=>{ r.push(t); return m; }); return r; };
 let _p6Bolsa=null;
 /* todas las palabras con dibujo de todas las historias (para las respuestas que no son) */
@@ -43,7 +69,7 @@ function preguntasDeTexto(h, faltan){
   const baraja = a => { const b=a.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; };
   // palabras de la historia: la primera vez que sale cada una y en qué frase
   const pal=[]; const vist=new Set();
-  lineas.forEach((l,i)=>p6Palabras(l).forEach(t=>{ const n=normalizar(t); if(n.length<3 || /\{/.test(t) || vist.has(n)) return; vist.add(n); pal.push({t:t.toLowerCase(), n, i}); }));
+  lineas.forEach((l,i)=>p6PalabrasDe(h, l).forEach(t=>{ const n=normalizar(t); if(n.length<3 || /\{/.test(t) || vist.has(n)) return; vist.add(n); pal.push({t:t.toLowerCase(), n, i}); }));
   const usadas=new Set();
   const libre = f => { const c=baraja(pal.filter(x=>!usadas.has(x.n) && (!f || f(x)))); const noResp=c.filter(x=>!yaResp.has(x.n)); return (noResp[0]||c[0]||null); };
   const bolsa=p6Bolsa(), deFuera=new Set();
@@ -52,7 +78,7 @@ function preguntasDeTexto(h, faltan){
   const ult=lineas.length-1;
   const tipos = {
     falta(){ const w=libre(); if(!w) return null; usadas.add(w.n); let hecho=false;
-      const frase=lineas[w.i].replace(P6_RE, (m,t)=>{ if(!hecho && normalizar(t)===w.n){ hecho=true; return '_____'; } return t; });
+      const frase=lineas[w.i].replace(h.libro ? P6_PLANA : P6_RE, (m,t)=>{ const x=h.libro?m:t; if(!hecho && normalizar(x)===w.n){ hecho=true; return '_____'; } return h.libro?m:t; });
       return monta('¿Qué palabra falta en esta frase?', w.t, [ajena(), ajena()], {frase, linea:w.i}); },
     sale(){ const w=libre(); if(!w) return null; usadas.add(w.n); return monta('¿Cuál de estas palabras sale en la historia?', w.t, [ajena(), ajena()], {linea:w.i}); },
     nosale(){ const a=libre(), b=a && libre(x=>x.n!==a.n); if(!a || !b) return null; usadas.add(a.n); usadas.add(b.n); return monta('¿Cuál de estas palabras NO sale en la historia?', ajena(), [a.t, b.t], {sinPista:true}); },
@@ -73,8 +99,15 @@ function conSeisPreguntas(h){
 }
 
 /* ---------- final de la lectura: los puntos ---------- */
-function puntosChipHTML(s){ if(!s || !s.p6) return ''; return `<span class="chip chip-puntos">🎯 ${puntosTxt(puntosP6(s))} de ${s.totalPreguntas||P6_TOTAL} puntos</span>`; }
-function puntosFraseP6(s){ if(!s || !s.p6) return ''; const p=puntosP6(s), t=s.totalPreguntas||P6_TOTAL; return p>=t ? ' ¡Todas bien a la primera: te llevas el premio entero!' : ` Has sacado ${puntosTxt(p)} puntos de ${t}: lee despacio las respuestas y te llevarás el premio entero.`; }
+function puntosChipHTML(s){ if(!s || !s.p6) return '';
+  if(f3Activo(s)){ const f=fallosP6(s), k=factorF3(f); return `<span class="chip chip-puntos">🎯 ${f===0?'Sin fallos':f===1?'1 fallo':f+' fallos'} · premio ${Math.round(k*100)} %</span>`; }
+  return `<span class="chip chip-puntos">🎯 ${puntosTxt(puntosP6(s))} de ${s.totalPreguntas||P6_TOTAL} puntos</span>`; }
+function puntosFraseP6(s){ if(!s || !s.p6) return '';
+  if(f3Activo(s)){ const f=fallosP6(s);
+    return f===0 ? ' ¡Sin ningún fallo: te llevas el premio entero!'
+      : f>=F3_MAX ? ` Has tenido ${f} fallos y esta lectura no ha puntuado. ¡La próxima, lee despacito y con calma!`
+      : ` Has tenido ${f===1?'1 fallo':f+' fallos'}: te llevas el ${Math.round(factorF3(f)*100)} % del premio. Con 3 fallos no se puntúa.`; }
+  const p=puntosP6(s), t=s.totalPreguntas||P6_TOTAL; return p>=t ? ' ¡Todas bien a la primera: te llevas el premio entero!' : ` Has sacado ${puntosTxt(p)} puntos de ${t}: lee despacio las respuestas y te llevarás el premio entero.`; }
 
 /* ---------- fichas en papel del cole ---------- */
 const papelSemana = (p=perfil()) => { const d=sabadoDe(hoyTele()); return (cfgDe(p).papelLog||[]).filter(x=>x.f && new Date(x.f)>=d).reduce((a,x)=>a+(+x.n||0), 0); };

@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · «Spell it!» (escribe en inglés), 26/10/2026. Pedido por la familia con las fichas del cole (School things):
    «que aprenda a decir las palabras y a escribirlas: bolígrafo es pen, pues que ponga un bolígrafo y las letras esparcidas;
    él tiene que colocarlas p-e-n y, si las coloca bien, las pronuncias en inglés».

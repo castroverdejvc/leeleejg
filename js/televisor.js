@@ -1,3 +1,4 @@
+/* © 2026 José Luis Valiño Castedo. Todos los derechos reservados. */
 /* LeeLEEJG · la tele dibujada (22/10/2026, pedido por la familia).
    - En Inicio, una tele grande con los minutos en la pantalla, la peli del viernes (7 fotogramas de sábado a viernes),
      la barra de la peli del sábado (lecturas extra) y lo que le falta para la próxima media hora.
