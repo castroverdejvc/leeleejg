@@ -1835,3 +1835,14 @@ svg.criatura.forma6{filter:drop-shadow(0 0 6px rgba(255,200,61,.75))}
 .barra-lib i{display:block;height:100%;background:#22A06B;border-radius:6px}
 .fav-lib{position:absolute;top:6px;right:8px;font-size:1.3rem;color:#E0457B;cursor:pointer;line-height:1}
 .libro-cap .extra-carta{position:relative}
+
+/* ilustraciones de los libros dentro de la lectura */
+.lib-ilus{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:4px 0 14px}
+.lib-ilu{border:0;padding:8px;background:#fff;border-radius:22px;box-shadow:0 6px 22px rgba(60,80,140,.18);cursor:zoom-in;max-width:100%}
+.lib-ilu img{display:block;max-height:min(46vh,380px);max-width:100%;width:auto;height:auto;border-radius:16px;background:#fff}
+
+/* todo el texto de lectura en letra ligada cuando el perfil la tiene activada */
+html.letra-ligada .preg h2,html.letra-ligada .preg-frase,html.letra-ligada .op b,html.letra-ligada .op-texto b,html.letra-ligada .libro-resumen,html.letra-ligada .libro-carta b,html.letra-ligada .extra-carta b,html.letra-ligada .aviso-int,html.letra-ligada .fin-texto .texto{font-family:var(--f-ligada);font-weight:400;line-height:1.6}
+html.letra-ligada .preg h2{font-size:1.9rem}
+html.letra-ligada .preg-frase{font-size:1.45rem}
+html.letra-ligada .op b,html.letra-ligada .op-texto b{font-size:1.3rem}

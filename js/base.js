@@ -161,8 +161,8 @@ function pintarCabecera(){
   const p=perfil(); $('#yoAv').outerHTML = avatarHTML(p).replace('class="av ','id="yoAv" class="av ');
   $('#yoNom').textContent=p.nombre; $('#yoPrueba').hidden=!p.prueba; $('#franjaPrueba').hidden=!p.prueba;
 }
-const claseTexto = () => (aj.letra==='ligada'?'ligada':'') + (aj.espacio==='amplio'?' amplio':'');
-function aplicarLetra(){ document.documentElement.style.setProperty('--tam', (aj.tam||44)+'px'); }
+const claseTexto = () => { try{ document.documentElement.classList.toggle('letra-ligada', aj.letra==='ligada'); }catch(e){} return (aj.letra==='ligada'?'ligada':'') + (aj.espacio==='amplio'?' amplio':''); };
+function aplicarLetra(){ document.documentElement.style.setProperty('--tam', (aj.tam||44)+'px'); document.documentElement.classList.toggle('letra-ligada', aj.letra==='ligada'); }
 
 /* ================= CALENDARIO ================= */
 const DIA_MS = 864e5;

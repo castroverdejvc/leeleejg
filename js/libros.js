@@ -123,8 +123,11 @@ definir('libroscfg', {zona:'adulto', async pintar(){
       <div class="botones"><button class="btn ${l.aprobado?'':'btn-p'}" type="button" data-ap="${esc(l.id)}" data-val="${l.aprobado?0:1}">${l.aprobado?'Volver a borrador':'Aprobar para Jesús'}</button>
         <button class="btn" type="button" data-qt="${esc(l.id)}">Quitar</button></div></div>`;
   s.innerHTML = `<div class="pag-cab"><div><h1>Libros</h1><p class="sub">Importa un libro EPUB sin protección (DRM): el programa lo parte en lecturas cortas. Entra como borrador; cuando lo hayas probado con el perfil de pruebas, apruébalo.</p></div></div>
-    ${error ? `<p class="nota">${esc(error)}</p>` : `<div class="card ajuste"><h3>Añadir un libro</h3><p class="nota">Elige un archivo .epub. Tarda unos segundos. Los libros son para uso familiar.</p>
+    ${error ? `<p class="nota">${esc(error)}</p>` : enLocal() ? `<div class="card ajuste"><h3>Añadir un libro</h3><p class="nota">Los libros se añaden desde el ordenador (en «Iniciar LeeLEEJG»). Cuando los apruebas allí, llegan solos a este aparato con las copias automáticas. Aquí no hace falta importar nada.</p></div>
+      ${informeLibrosHTML(lista)}
+      ${lista.length ? lista.map(fila).join('') : '<p class="vacio">Todavía no ha llegado ningún libro del ordenador.</p>'}` : `<div class="card ajuste"><h3>Añadir un libro</h3><p class="nota">Elige un archivo .epub. Tarda unos segundos. Los libros son para uso familiar.</p>
       <input type="file" id="libroArchivo" accept=".epub,application/epub+zip" hidden><div class="botones"><button class="btn" type="button" id="btnLibrosCarpeta">📚 Importar los de la carpeta «libros-epub»</button><button class="btn btn-p btn-g" type="button" id="btnLibroNuevo">Elegir un libro (.epub)</button></div><p class="nota" id="libroEstado"></p></div>
+      ${!enLocal() && lista.some(l=>!l.aprobado)?'<div class="botones" style="margin-bottom:14px"><button class="btn btn-p btn-g" type="button" id="btnAprobarTodos">✅ Aprobar todos los libros para Jesús ('+lista.filter(l=>!l.aprobado).length+')</button></div>':''}
       ${informeLibrosHTML(lista)}
       ${lista.length ? lista.map(fila).join('') : '<p class="vacio">Todavía no has importado ningún libro.</p>'}`}`;
   const bc=$('#btnLibrosCarpeta'); if(bc) bc.onclick=async()=>{ const est=$('#libroEstado'); bc.disabled=true; let nuevos=0, ya=0, mal=[];
@@ -136,14 +139,15 @@ definir('libroscfg', {zona:'adulto', async pintar(){
       await recargarContenido(); aviso(nuevos+' libros importados'); ir('libroscfg');
       setTimeout(()=>{ const e2=$('#libroEstado'); if(e2) e2.textContent = nuevos+' nuevos, '+ya+' ya estaban'+(mal.length?'. No se pudieron: '+mal.join(' · '):'')+'.'; }, 400);
     }catch(e){ est.textContent='No se pudo: '+e.message; bc.disabled=false; } };
-  const f=$('#libroArchivo'); if(!f) return;
-  $('#btnLibroNuevo').onclick=()=>f.click();
+  const f=$('#libroArchivo')||document.createElement('input'); const bn=$('#btnLibroNuevo');
+  if(bn) bn.onclick=()=>f.click();
   f.onchange=async()=>{ const a=f.files[0]; if(!a) return; const est=$('#libroEstado'); est.textContent='Importando «'+a.name+'»… un momento.';
     try{ const r=await fetch('/api/libros/importar?nombre='+encodeURIComponent(a.name), {method:'POST', body:a}); const d=await r.json().catch(()=>({}));
       if(!r.ok){ est.textContent='No se pudo importar: '+(d.error||r.status); return; }
       try{ MIS = await api('/api/misimagenes'); }catch(e){}
       await recargarContenido(); aviso('Libro importado: '+d.titulo); ir('libroscfg');
     }catch(e){ est.textContent='No se pudo importar: '+e.message; } };
+  const bat=$('#btnAprobarTodos'); if(bat) bat.onclick=async()=>{ bat.disabled=true; for(const l of lista.filter(x=>!x.aprobado)){ try{ await postJSON('/api/libros/'+l.id+'/aprobar',{aprobado:true}); }catch(e){} } await recargarContenido(); aviso('Libros aprobados'); ir('libroscfg'); };
   $$('#s-libroscfg [data-ap]').forEach(b=>b.onclick=async()=>{ await postJSON('/api/libros/'+b.dataset.ap+'/aprobar',{aprobado:b.dataset.val==='1'}); await recargarContenido(); ir('libroscfg'); });
   $$('#s-libroscfg [data-qt]').forEach(b=>b.onclick=()=>dialogo({titulo:'Quitar el libro', html:'<p class="nota">Se mueve a la papelera del programa. Las lecturas que ya hizo Jesús se quedan guardadas.</p>', botones:[{t:'Quitar el libro',cls:'btn-p', fn:async()=>{ await borrar('/api/libros/'+b.dataset.qt); await recargarContenido(); ir('libroscfg'); }},{t:'Cancelar'}]}));
 }});
