@@ -91,16 +91,17 @@ function deBase64(b64, tipo){ const bin=atob(b64); const u=new Uint8Array(bin.le
 
 async function guardarAjYa(){ while(uniendo) await pausa(200); if(recargando) throw new Error('recargando'); guardarCfgPerfil(); sellarCambios(); clearTimeout(tGuardarAj); await postJSON('/api/ajustes', aj); }
 
-async function crearCopia({audios=true, diasAudio=SINCRO_DIAS_AUDIO}={}){
+async function crearCopia({audios=true, diasAudio=SINCRO_DIAS_AUDIO, conLibros=true}={}){
   await guardarAjYa();
   const d = await api('/api/datos');
   const fichas = await api('/api/fichas');   // si falla, no se hace la copia (una lista vacía borraría las fichas del otro aparato)
   const nuevas = [];
   for(const n of await api('/api/historias-nuevas').catch(()=>[])){ try{ nuevas.push({nombre:n.archivo, f:n.f||0, historias: await api('/api/historias-nuevas/'+encodeURIComponent(n.archivo))}); }catch(e){} }
   const libros = [];
-  for(const l of await api('/api/libros').catch(()=>[])){ try{ libros.push(await api('/api/libros/'+l.id)); }catch(e){} }
+  if(conLibros) for(const l of await api('/api/libros').catch(()=>[])){ try{ libros.push(await api('/api/libros/'+l.id)); }catch(e){} }   // sin libros: los libros y sus ilustraciones pesan mucho y van aparte (nube.js)
   const imagenes = {};
   for(const [k, mt] of Object.entries(await api('/api/misimagenes').catch(()=>({})))){
+    if(!conLibros && k.startsWith('lib_')) continue;
     try{ const r=await fetch('/mis-imagenes/'+k+'.jpg?v='+mt); if(r.ok) imagenes[k]={mtime:mt, b64: await aBase64(await r.blob())}; }catch(e){}
   }
   const grab = {}; const desde = Date.now() - diasAudio*864e5;

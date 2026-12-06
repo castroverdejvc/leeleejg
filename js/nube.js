@@ -51,17 +51,45 @@ const nubeLocal = () => { try{ return JSON.parse(localStorage.getItem(NUBE_LOCAL
 const guardarNubeLocal = o => { try{ localStorage.setItem(NUBE_LOCAL, JSON.stringify(o)); }catch(e){} };
 const urlNubeValida = u => /^https:\/\/script\.google(usercontent)?\.com\/[^\s#]+\/exec$/.test(u) || /^http:\/\/127\.0\.0\.1:\d+\/nube$/.test(u);   // la segunda, solo para las pruebas
 async function nubeGet(params, c=nubeConf()){
-  const r=await fetch(c.url+'?'+new URLSearchParams({...params, clave:c.clave}), {redirect:'follow', cache:'no-store'});
+  const r=await fetch(c.url+'?'+new URLSearchParams({...params, clave:c.clave}), {redirect:'follow', cache:'no-store', signal:AbortSignal.timeout(120000)});
   if(!r.ok) throw new Error('la nube respondió '+r.status);
   const j=await r.json(); if(j && j.error) throw new Error(j.error==='clave'?'la clave no coincide':'nube: '+j.error); return j;
 }
 async function nubePost(body, c=nubeConf()){
-  const r=await fetch(c.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({...body, clave:c.clave}), redirect:'follow'});
+  const r=await fetch(c.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({...body, clave:c.clave}), redirect:'follow', signal:AbortSignal.timeout(180000)});
   if(!r.ok) throw new Error('la nube respondió '+r.status);
   const j=await r.json(); if(j && j.error) throw new Error(j.error==='clave'?'la clave no coincide':'nube: '+j.error); return j;
 }
 const nombreNube = () => 'LeeLEEJG-'+String((EST.aparato&&EST.aparato.id)||'aparato').replace(/[^A-Za-z0-9_-]/g,'')+'.leelee.json';
 function huellaTexto(t){ let h=2166136261; for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36)+'_'+t.length; }
+
+/* Los libros van aparte de la copia general: un archivo por libro (y por cada ~4 MB de ilustraciones), solo si han cambiado.
+   Así ninguna copia se hace gigante. Los nombres siguen el patrón que acepta el programa de Google: LeeLEEJG-libro-<id>-<n>.leelee.json */
+async function nubeEnviarLibros(loc){
+  loc.libros=loc.libros||{};
+  const mis=await api('/api/misimagenes').catch(()=>({}));
+  for(const l of await api('/api/libros').catch(()=>[])){
+    if(!l || !l.aprobado || !/^[A-Za-z0-9]+$/.test(l.id)) continue;
+    const libro=await api('/api/libros/'+l.id);
+    const claves=Object.keys(mis).filter(k=>k.startsWith('lib_'+l.id+'_')).sort();
+    const partes=[]; let act={}, tam=0;
+    for(const k of claves){
+      let b64=''; try{ const r=await fetch('/mis-imagenes/'+k+'.jpg?v='+mis[k]); if(!r.ok) continue; b64=await aBase64(await r.blob()); }catch(e){ continue; }
+      if(tam && tam+b64.length>5e6){ partes.push(act); act={}; tam=0; }
+      act[k]={mtime:mis[k], b64}; tam+=b64.length;
+    }
+    partes.push(act);
+    for(let i=0;i<partes.length;i++){
+      const copia={tipo:'LeeLEEJG-copia', formato:1, version:EST.version||'', aparato:EST.aparato||null, fecha:'', libros:i===0?[libro]:[], imagenes:partes[i]};
+      const nombre='LeeLEEJG-libro-'+l.id+'-'+(i+1)+'.leelee.json';
+      const hu=huellaTexto(JSON.stringify(copia));
+      if(loc.libros[nombre]===hu) continue;
+      copia.fecha=new Date().toISOString();
+      await nubePost({accion:'guardar', nombre, contenido:JSON.stringify(copia)});
+      loc.libros[nombre]=hu; guardarNubeLocal(loc);
+    }
+  }
+}
 
 let nubeOcupada=false;
 /* junta lo de los otros aparatos y deja la copia de este (solo si ha cambiado algo) */
@@ -82,16 +110,17 @@ async function nubeSincro({soloEnviar=false}={}){
         }
       } finally { if(res.total) await cargarDatos(); }   // lo ya juntado se carga siempre (si no, se guardaría encima)
     }
-    const copia=await crearCopia({diasAudio:4});
+    const copia=await crearCopia({diasAudio:4, conLibros:false});
     const hu=huellaTexto(JSON.stringify({...copia, fecha:''}));
     if(hu!==loc.huella){
       try{ await nubePost({accion:'guardar', nombre:nombreNube(), contenido:JSON.stringify(copia)}); loc.sinAudio=false; }
       catch(e){   // la copia con grabaciones es grande y en el iPad a veces se corta: entonces va sin grabaciones, que pesa muy poco
-        const ligera=await crearCopia({audios:false});
+        const ligera=await crearCopia({audios:false, conLibros:false});
         await nubePost({accion:'guardar', nombre:nombreNube(), contenido:JSON.stringify(ligera)});
         loc.sinAudio=true; registrar('Copias automáticas: copia enviada sin grabaciones ('+e.message+')');
       }
       loc.huella=hu; loc.enviada=Date.now(); }
+    if(typeof enLocal!=='function' || !enLocal()){ try{ await nubeEnviarLibros(loc); }catch(e){ fallos.push('libros: '+e.message); } }   // los libros los trae el ordenador
     loc.ultima=Date.now(); loc.error=fallos.length ? 'no se pudo juntar '+fallos.join('; ') : null;
     if(fallos.length) registrar('Copias automáticas: '+loc.error);
   }catch(e){ loc.error=e.message; registrar('Copias automáticas: '+e.message); }
